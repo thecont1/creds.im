@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>creds.im — instruments of proof</title>
+<meta name="description" content="creds.im builds verification instruments for the public. First instrument: C2PA content-credential verification — check whether an image is camera-signed, edited, AI-generated, or carrying no credentials at all.">
+<meta property="og:title" content="creds.im — instruments of proof">
+<meta property="og:description" content="Check the creds. Verification instruments for the public — first up: is this image real?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creds.im/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,850;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: oklch(0.977 0.002 250);
+    --canvas-raised: oklch(0.995 0.001 250);
+    --ink: oklch(0.21 0.015 260);
+    --ink-soft: oklch(0.42 0.015 260);
+    --ink-faint: oklch(0.55 0.012 260);
+    --rule: oklch(0.21 0.015 260 / 0.14);
+    --rule-strong: oklch(0.21 0.015 260 / 0.32);
+    --live: oklch(0.62 0.15 155);
+    --live-ink: oklch(0.42 0.11 155);
+    --accent: oklch(0.45 0.16 255);
+    --focus-ring: oklch(0.55 0.15 255);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --canvas: oklch(0.17 0.012 260);
+      --canvas-raised: oklch(0.21 0.013 260);
+      --ink: oklch(0.93 0.005 250);
+      --ink-soft: oklch(0.78 0.008 250);
+      --ink-faint: oklch(0.65 0.01 250);
+      --rule: oklch(0.93 0.005 250 / 0.16);
+      --rule-strong: oklch(0.93 0.005 250 / 0.38);
+      --live: oklch(0.72 0.15 155);
+      --live-ink: oklch(0.78 0.13 155);
+      --accent: oklch(0.75 0.12 250);
+      --focus-ring: oklch(0.7 0.13 250);
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--ink); color: var(--canvas); }
+
+  a { color: inherit; text-decoration-color: var(--rule-strong); text-underline-offset: 0.18em; }
+  a:hover { text-decoration-color: var(--ink); }
+  a:focus-visible, input:focus-visible, button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+  /* ---------- chrome ---------- */
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: clamp(1.1rem, 3vw, 1.75rem) clamp(1.25rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--rule);
+  }
+  .wordmark {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }
+  .wordmark em { font-style: normal; color: var(--ink-faint); }
+  .topnav { display: flex; gap: 1.5rem; font-size: 0.82rem; }
+  .topnav a {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    text-decoration: none;
+    color: var(--ink-soft);
+  }
+  .topnav a:hover { color: var(--ink); }
+  .topnav a::after { content: ' ↗'; color: var(--ink-faint); }
+
+  /* ---------- hero ---------- */
+
+  .hero {
+    padding: clamp(3.5rem, 10vw, 7.5rem) clamp(1.25rem, 5vw, 4rem) clamp(2.5rem, 6vw, 4.5rem);
+    max-width: 1200px;
+  }
+  .hero-kicker {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .hero-kicker::before {
+    content: '';
+    width: 2.2rem;
+    height: 1px;
+    background: var(--rule-strong);
+    display: inline-block;
+  }
+  h1 {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 850;
+    font-size: clamp(2.9rem, 9.2vw, 7.2rem);
+    line-height: 0.94;
+    letter-spacing: -0.025em;
+    max-width: 11ch;
+  }
+  h1 .q { color: var(--ink-faint); font-weight: 500; font-style: italic; }
+  .hero-sub {
+    margin-top: clamp(1.5rem, 3.5vw, 2.5rem);
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    line-height: 1.5;
+    color: var(--ink-soft);
+    max-width: 34rem;
+  }
+  .hero-sub strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- the hook ---------- */
+
+  .hook {
+    margin-top: clamp(2.25rem, 5vw, 3.5rem);
+    max-width: 34rem;
+  }
+  .hook-label {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+  .hook-row { display: flex; gap: 0.6rem; }
+  .hook-input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--canvas-raised);
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    padding: 0.72rem 0.9rem;
+  }
+  .hook-input::placeholder { color: var(--ink-faint); }
+  .hook-button {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    color: var(--canvas);
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 3px;
+    padding: 0.72rem 1.3rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hook-button:hover { opacity: 0.86; }
+  .hook-button:active { transform: translateY(1px); }
+  .hook-note {
+    margin-top: 0.55rem;
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+  }
+
+  /* ---------- instrument ---------- */
+
+  .section {
+    padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 5vw, 4rem);
+    border-top: 1px solid var(--rule);
+  }
+  .section-inner { max-width: 1200px; }
+  .section-num {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+  }
+  .instrument-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.9rem;
+  }
+  h2 {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.7rem, 4vw, 2.6rem);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .live-badge {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--live-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transform: translateY(-0.2em);
+  }
+  .live-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--live);
+    display: inline-block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .live-dot { animation: live-pulse 2.4s ease-out infinite; }
+    @keyframes live-pulse {
+      0%   { box-shadow: 0 0 0 0 oklch(0.62 0.15 155 / 0.5); }
+      70%  { box-shadow: 0 0 0 0.55rem oklch(0.62 0.15 155 / 0); }
+      100% { box-shadow: 0 0 0 0 oklch(0.62 0.15 155 / 0); }
+    }
+  }
+  .instrument-body {
+    margin-top: clamp(1.25rem, 3vw, 2rem);
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    gap: clamp(1.75rem, 5vw, 4.5rem);
+  }
+  @media (max-width: 760px) {
+    .instrument-body { grid-template-columns: 1fr; }
+  }
+  .instrument-copy p { color: var(--ink-soft); margin-bottom: 1rem; }
+  .instrument-copy p strong { color: var(--ink); font-weight: 600; }
+  .verdict-list {
+    list-style: none;
+    margin-top: 1.4rem;
+    border-top: 1px solid var(--rule);
+  }
+  .verdict-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.92rem;
+  }
+  .verdict-chip {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.14rem 0.5rem;
+    border-radius: 2px;
+    flex-shrink: 0;
+    min-width: 8.2rem;
+    text-align: center;
+  }
+  .chip-signed  { color: oklch(0.45 0.12 155); background: oklch(0.62 0.15 155 / 0.13); }
+  .chip-ai      { color: oklch(0.5 0.14 60);  background: oklch(0.68 0.15 60 / 0.16); }
+  .chip-invalid { color: oklch(0.5 0.16 25);  background: oklch(0.6 0.18 25 / 0.13); }
+  .chip-none    { color: var(--ink-soft);     background: var(--rule); }
+  @media (prefers-color-scheme: dark) {
+    .chip-signed  { color: oklch(0.8 0.12 155); }
+    .chip-ai      { color: oklch(0.82 0.12 65); }
+    .chip-invalid { color: oklch(0.78 0.14 30); }
+    .chip-none    { color: var(--ink-soft); }
+  }
+  .verdict-list span:last-child { color: var(--ink-soft); }
+
+  .instrument-links { align-self: start; }
+  .instrument-links h3 {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.9rem;
+  }
+  .link-list { list-style: none; }
+  .link-list li { border-top: 1px solid var(--rule); }
+  .link-list li:last-child { border-bottom: 1px solid var(--rule); }
+  .link-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.85rem 0.1rem;
+    text-decoration: none;
+  }
+  .link-list a:hover .link-title { text-decoration: underline; text-underline-offset: 0.18em; }
+  .link-title { font-weight: 600; font-size: 1rem; }
+  .link-desc {
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+    text-align: right;
+    flex-shrink: 0;
+  }
+  @media (max-width: 480px) {
+    .link-list a { flex-direction: column; gap: 0.15rem; }
+    .link-desc { text-align: left; }
+  }
+
+  /* ---------- forge ---------- */
+
+  .forge p {
+    max-width: 34rem;
+    color: var(--ink-soft);
+    margin-top: 0.9rem;
+    font-size: 1.02rem;
+  }
+  .forge p strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- footer ---------- */
+
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 5vw, 4rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  footer .foot-line {
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+  }
+  footer .foot-line em { color: var(--ink-soft); font-style: normal; }
+  footer nav { display: flex; gap: 1.25rem; font-size: 0.8rem; }
+  footer nav a {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    color: var(--ink-faint);
+    text-decoration: none;
+  }
+  footer nav a:hover { color: var(--ink); }
+
+  /* ---------- entrance ---------- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .rise-1 { animation-delay: 0.05s; }
+    .rise-2 { animation-delay: 0.16s; }
+    .rise-3 { animation-delay: 0.28s; }
+    @keyframes rise {
+      to { opacity: 1; transform: none; }
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="wordmark" href="/">creds.im<em> — instruments of proof</em></a>
+  <nav class="topnav" aria-label="Primary">
+    <a href="https://c2pa.creds.im/">c2pa.creds.im</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="hero-kicker rise rise-1">Verification instruments, built in the open</p>
+    <h1 class="rise rise-1"><span class="q">Is it real?</span><br>Check the creds.</h1>
+    <p class="hero-sub rise rise-2">
+      creds.im builds small, sharp tools that answer one question honestly:
+      <strong>can this be trusted?</strong> No hype, no hedging — a plain verdict
+      and the evidence behind it, free for anyone to use.
+    </p>
+
+    <form class="hook rise rise-3" id="check-form" action="https://c2pa.creds.im/" method="get">
+      <label class="hook-label" for="uri">Try the first instrument — paste a link to any image on the web</label>
+      <div class="hook-row">
+        <input class="hook-input" type="url" id="uri" name="uri" inputmode="url"
+               placeholder="https://example.com/photo.jpg" autocomplete="off" spellcheck="false">
+        <button class="hook-button" type="submit">Check it</button>
+      </div>
+      <p class="hook-note">Runs in your browser — the image is verified, not collected.</p>
+    </form>
+  </section>
+
+  <section class="section" aria-labelledby="instrument">
+    <div class="section-inner">
+      <p class="section-num">01 — the first instrument</p>
+      <div class="instrument-head">
+        <h2 id="instrument">Image verification, C2PA</h2>
+        <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>live</span>
+      </div>
+      <div class="instrument-body">
+        <div class="instrument-copy">
+          <p>
+            Cameras and editing tools can now <strong>sign the files they produce</strong> —
+            cryptographically, tamper-evident, under an open standard called C2PA.
+            The signature travels with the image and records where it came from
+            and what was done to it.
+          </p>
+          <p>
+            This instrument reads those credentials and tells you what they say —
+            in plain language, with nothing smoothed over:
+          </p>
+          <ul class="verdict-list">
+            <li><span class="verdict-chip chip-signed">camera-signed</span><span>a real capture device vouches for it</span></li>
+            <li><span class="verdict-chip chip-ai">ai-generated</span><span>the credentials themselves say so</span></li>
+            <li><span class="verdict-chip chip-invalid">invalid</span><span>credentials present, but tampered with</span></li>
+            <li><span class="verdict-chip chip-none">no credentials</span><span>silence — which is information too</span></li>
+          </ul>
+        </div>
+        <div class="instrument-links">
+          <h3>Use it</h3>
+          <ul class="link-list">
+            <li>
+              <a href="https://c2pa.creds.im/">
+                <span class="link-title">Open the verifier</span>
+                <span class="link-desc">free, in your browser</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://c2pa.creds.im/docs/">
+                <span class="link-title">Read the docs</span>
+                <span class="link-desc">REST &amp; MCP API for builders</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://c2pa.creds.im/dashboard/">
+                <span class="link-title">Get an API key</span>
+                <span class="link-desc">500 free verifications a month</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section forge" aria-labelledby="forge">
+    <div class="section-inner">
+      <p class="section-num">02 — the forge</p>
+      <h2 id="forge" style="margin-top: 0.9rem;">More instruments coming</h2>
+      <p>
+        creds.im is a workshop, not a wrapper. Each instrument does one
+        verification job and does it honestly. When the next one is real,
+        it will be listed here — <strong>not before</strong>.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="foot-line">creds.im — <em>this page is exactly what it says it is.</em></p>
+  <nav aria-label="Footer">
+    <a href="https://c2pa.creds.im/">verify</a>
+    <a href="https://c2pa.creds.im/docs/">docs</a>
+    <a href="https://c2pa.creds.im/dashboard/">keys</a>
+  </nav>
+</footer>
+
+<script>
+  // Paste-and-go: the form GETs the viewer with ?uri= prefilled. Users who
+  // land here with a bare paste in the wrong place still end up verified.
+  document.getElementById('check-form').addEventListener('submit', function (e) {
+    var input = document.getElementById('uri');
+    var v = input.value.trim();
+    if (!v) {
+      e.preventDefault();
+      input.focus();
+      input.placeholder = 'paste an image link first';
+    } else if (!/^https?:\/\//i.test(v)) {
+      e.preventDefault();
+      input.value = 'https://' + v.replace(/^\/+/, '');
+      this.submit();
+    }
+  });
+</script>
+
+</body>
+</html>
