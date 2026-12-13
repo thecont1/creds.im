@@ -9,6 +9,15 @@
 <meta property="og:description" content="Check the creds. Verification instruments for the public — first up: is this image real?">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://creds.im/">
+<script>
+  // No-flash theme bootstrap: apply the saved theme before first paint.
+  // Light is the default; dark exists only by explicit choice.
+  try {
+    if (localStorage.getItem('creds-theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,850;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -27,6 +36,26 @@
     --focus-ring: oklch(0.55 0.15 255);
     color-scheme: light;
   }
+  /* Dark is manual-only: footer toggle sets data-theme="dark" on <html>
+     and persists to localStorage. System preference is deliberately not
+     consulted — light is the default for everyone. */
+  :root[data-theme="dark"] {
+    --canvas: oklch(0.17 0.012 260);
+    --canvas-raised: oklch(0.21 0.013 260);
+    --ink: oklch(0.93 0.005 250);
+    --ink-soft: oklch(0.78 0.008 250);
+    --ink-faint: oklch(0.65 0.01 250);
+    --rule: oklch(0.93 0.005 250 / 0.16);
+    --rule-strong: oklch(0.93 0.005 250 / 0.38);
+    --live: oklch(0.72 0.15 155);
+    --live-ink: oklch(0.78 0.13 155);
+    --accent: oklch(0.75 0.12 250);
+    --focus-ring: oklch(0.7 0.13 250);
+    color-scheme: dark;
+  }
+  :root[data-theme="dark"] .chip-signed  { color: oklch(0.8 0.12 155); }
+  :root[data-theme="dark"] .chip-ai      { color: oklch(0.82 0.12 65); }
+  :root[data-theme="dark"] .chip-invalid { color: oklch(0.78 0.14 30); }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -43,6 +72,7 @@
     font-size: 1rem;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   ::selection { background: var(--ink); color: var(--canvas); }
@@ -225,6 +255,7 @@
     display: grid;
     grid-template-columns: minmax(0, 32rem) minmax(0, 26rem);
     gap: clamp(1.75rem, 5vw, 4.5rem);
+    justify-content: space-between;
   }
   @media (max-width: 760px) {
     .instrument-body { grid-template-columns: 1fr; }
@@ -299,6 +330,9 @@
   footer {
     border-top: 1px solid var(--rule);
     padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 5vw, 4rem);
+  }
+  .foot-inner {
+    max-width: 1200px;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
@@ -307,13 +341,24 @@
   }
   .foot-copy { font-size: 0.85rem; color: var(--ink-faint); }
   .foot-copy a { color: inherit; }
-  footer nav { display: flex; gap: 1.25rem; font-size: 0.8rem; }
+  footer nav { display: flex; gap: 1.25rem; font-size: 0.8rem; align-items: baseline; }
   footer nav a {
     font-family: 'IBM Plex Mono', ui-monospace, monospace;
     color: var(--ink-faint);
     text-decoration: none;
   }
   footer nav a:hover { color: var(--ink); }
+  .theme-toggle {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+  .theme-toggle:hover { color: var(--ink); }
+  .theme-toggle::before { content: '◦ '; color: var(--rule-strong); }
 
   /* ---------- entrance ---------- */
 
@@ -393,7 +438,7 @@
           </ul>
         </div>
         <div class="instrument-links">
-          <h3>Use it</h3>
+          <h3>Things you can do</h3>
           <ul class="link-list">
             <li>
               <a href="https://c2pa.creds.im/" target="_blank" rel="noopener">
@@ -421,12 +466,15 @@
 </main>
 
 <footer>
-  <p class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in" target="_blank" rel="noopener">thecontrarian.in</a></p>
-  <nav aria-label="Footer">
-    <a href="https://c2pa.creds.im/" target="_blank" rel="noopener">verify</a>
-    <a href="https://c2pa.creds.im/docs/" target="_blank" rel="noopener">docs</a>
-    <a href="https://c2pa.creds.im/dashboard/" target="_blank" rel="noopener">keys</a>
-  </nav>
+  <div class="foot-inner">
+    <p class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in" target="_blank" rel="noopener">thecontrarian.in</a></p>
+    <nav aria-label="Footer">
+      <a href="https://c2pa.creds.im/" target="_blank" rel="noopener">verify</a>
+      <a href="https://c2pa.creds.im/docs/" target="_blank" rel="noopener">docs</a>
+      <a href="https://c2pa.creds.im/dashboard/" target="_blank" rel="noopener">keys</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">dark</button>
+    </nav>
+  </div>
 </footer>
 
 <script>
@@ -445,6 +493,29 @@
       this.submit();
     }
   });
+
+  // Manual theme: the button reads the mode it switches to. Choice persists
+  // in localStorage; the inline head script applies it before first paint.
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    function sync() {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      btn.textContent = dark ? 'light' : 'dark';
+      btn.setAttribute('aria-pressed', String(dark));
+    }
+    btn.addEventListener('click', function () {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      if (dark) {
+        root.removeAttribute('data-theme');
+      } else {
+        root.setAttribute('data-theme', 'dark');
+      }
+      try { localStorage.setItem('creds-theme', dark ? 'light' : 'dark'); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
 </script>
 
 </body>
