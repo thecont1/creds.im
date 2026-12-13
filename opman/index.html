@@ -97,7 +97,7 @@
     }
   }
 
-  main { padding: 0 clamp(1.25rem, 4vw, 3rem) 4rem; max-width: 1400px; }
+  main { padding: 0 clamp(1.25rem, 4vw, 3rem) 4rem; max-width: 960px; }
 
   /* ---------- stat cards ---------- */
   .cards {
@@ -136,9 +136,7 @@
     font-size: clamp(1.25rem, 2.6vw, 1.7rem); letter-spacing: -0.015em;
   }
   .section-note { font-size: 0.8rem; color: var(--ink-faint); }
-  .grid-2 { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 1rem; margin-top: 1rem; }
-  .grid-2.even { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  @media (max-width: 900px) { .grid-2, .grid-2.even { grid-template-columns: 1fr; } }
+  .grid-2, .grid-2.even { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1rem; }
   .panel {
     background: var(--canvas-raised); border: 1px solid var(--rule);
     border-radius: 4px; padding: 1rem 1.1rem;
