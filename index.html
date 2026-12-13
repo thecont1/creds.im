@@ -27,22 +27,6 @@
     --focus-ring: oklch(0.55 0.15 255);
     color-scheme: light;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --canvas: oklch(0.17 0.012 260);
-      --canvas-raised: oklch(0.21 0.013 260);
-      --ink: oklch(0.93 0.005 250);
-      --ink-soft: oklch(0.78 0.008 250);
-      --ink-faint: oklch(0.65 0.01 250);
-      --rule: oklch(0.93 0.005 250 / 0.16);
-      --rule-strong: oklch(0.93 0.005 250 / 0.38);
-      --live: oklch(0.72 0.15 155);
-      --live-ink: oklch(0.78 0.13 155);
-      --accent: oklch(0.75 0.12 250);
-      --focus-ring: oklch(0.7 0.13 250);
-      color-scheme: dark;
-    }
-  }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -92,7 +76,7 @@
     font-size: clamp(1.05rem, 2vw, 1.3rem);
     line-height: 1.5;
     color: var(--ink-soft);
-    max-width: 42rem;
+    max-width: none;
     text-wrap: balance;
   }
   .hero-sub strong { color: var(--ink); font-weight: 600; }
@@ -186,6 +170,23 @@
     flex-wrap: wrap;
     margin-top: 0.9rem;
   }
+  /* Circled instrument number — one inline SVG per section, identical
+     geometry; only the numeral in <text> changes (1, 2, 3…). Colour is
+     currentColor so it follows the theme without extra rules. */
+  .inst-num {
+    width: clamp(1.4rem, 2.8vw, 2rem);
+    height: clamp(1.4rem, 2.8vw, 2rem);
+    color: var(--ink-faint);
+    flex-shrink: 0;
+    align-self: center;
+  }
+  .inst-num circle { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .inst-num text {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 15px;
+    font-weight: 500;
+    fill: currentColor;
+  }
   h2 {
     font-family: 'Archivo', sans-serif;
     font-weight: 800;
@@ -257,12 +258,6 @@
   .chip-ai      { color: oklch(0.5 0.14 60);  background: oklch(0.68 0.15 60 / 0.16); }
   .chip-invalid { color: oklch(0.5 0.16 25);  background: oklch(0.6 0.18 25 / 0.13); }
   .chip-none    { color: var(--ink-soft);     background: var(--rule); }
-  @media (prefers-color-scheme: dark) {
-    .chip-signed  { color: oklch(0.8 0.12 155); }
-    .chip-ai      { color: oklch(0.82 0.12 65); }
-    .chip-invalid { color: oklch(0.78 0.14 30); }
-    .chip-none    { color: var(--ink-soft); }
-  }
   .verdict-list span:last-child { color: var(--ink-soft); }
 
   .instrument-links { align-self: start; }
@@ -350,6 +345,10 @@
   <section class="section" aria-labelledby="instrument">
     <div class="section-inner">
       <div class="instrument-head">
+        <svg class="inst-num" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.75"/>
+          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">1</text>
+        </svg>
         <h2 id="instrument">Content Credentials Verifier</h2>
         <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>live</span>
       </div>
