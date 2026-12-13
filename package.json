@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "bash scripts/deploy.sh && wrangler pages deploy .deploy-stage --project-name=creds-im"
+    "deploy": "bash scripts/deploy.sh && wrangler pages deploy .deploy-stage --project-name=creds-im",
+    "deploy:flatwrite": "bash scripts/deploy-flatwrite.sh && wrangler pages deploy .deploy-stage-flatwrite --project-name=flatwrite-creds"
   }
 }

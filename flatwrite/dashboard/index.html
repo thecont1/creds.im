@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlatWrite billing — flatwrite.creds.im</title>
+<meta name="description" content="FlatWrite pricing: prepaid credits for agentic document delivery, priced per complexity unit. Humans use flatwrite.md free.">
+<meta property="og:title" content="FlatWrite billing">
+<meta property="og:description" content="Prepaid credits, priced per complexity unit — the FlatWrite agentic billing scheme.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flatwrite.creds.im/dashboard/">
+<script>
+  try {
+    if (localStorage.getItem('creds-theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,850;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<style>
+  .price-hero { font-family: 'Archivo', sans-serif; font-weight: 850; font-size: clamp(2.6rem, 7vw, 4.5rem); line-height: 1; letter-spacing: -0.025em; }
+  .price-hero .per { font-size: 0.38em; font-weight: 700; color: var(--ink-soft); letter-spacing: 0; }
+  .doc-grid { display: grid; gap: 2.75rem; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+  .doc-block h3 {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+  }
+  .doc-block p, .doc-block li { color: var(--ink-soft); font-size: 0.95rem; }
+  .doc-block ul { padding-left: 1.2rem; margin: 0.4rem 0 0.8rem; }
+  .doc-block li { margin-bottom: 0.3rem; }
+  .doc-block p.mono-note { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.78rem; color: var(--ink-faint); margin-top: 0.5rem; }
+  .rail-tag {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.68rem; font-weight: 500; letter-spacing: 0.06em;
+    padding: 0.12rem 0.45rem; border-radius: 2px; white-space: nowrap;
+    background: var(--rule); color: var(--ink-soft);
+  }
+</style>
+</head>
+<body>
+
+<header class="wordmark">
+  <a class="host" href="/"><b>flatwrite</b>.creds.im</a>
+  <a class="up" href="https://creds.im/">creds.im</a>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 class="rise rise-1 price-hero">$0.02<span class="per"> / complexity unit</span></h1>
+    <p class="hero-sub rise rise-2">
+      FlatWrite is free for humans at <a href="https://flatwrite.md/" target="_blank" rel="noopener">flatwrite.md</a>.
+      Agents and pipelines pay per document from a prepaid credit balance —
+      priced by what the document actually costs to lay out, render, and iterate.
+    </p>
+  </section>
+
+  <section class="section" aria-label="The meter">
+    <div class="section-inner">
+      <div class="instrument-head">
+        <svg class="inst-num" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.75"/>
+          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">1</text>
+        </svg>
+        <h2>The meter</h2>
+      </div>
+      <div class="section-copy">
+        <p>
+          Every delivered document is scored in <strong>complexity units</strong> —
+          a weighted sum of what it costs to produce, not its file size. The same
+          weights apply on every payment rail.
+        </p>
+      </div>
+      <table class="doc-table" style="max-width:44rem">
+        <tr><th>Term</th><th>Weight</th><th>What it captures</th></tr>
+        <tr><td class="mono">page</td><td class="mono">1.0 / page</td><td>Laid-out content — the unit of document size</td></tr>
+        <tr><td class="mono">table row</td><td class="mono">0.5 / row</td><td>Rows are where pagination hurts</td></tr>
+        <tr><td class="mono">math expression</td><td class="mono">0.25 / expr</td><td>KaTeX layout and font substitution</td></tr>
+        <tr><td class="mono">image</td><td class="mono">1.0 / image</td><td>Decode, scale, embed</td></tr>
+        <tr><td class="mono">code block</td><td class="mono">0.5 / block</td><td>Monospace layout, long lines</td></tr>
+        <tr><td class="mono">style pass</td><td class="mono">0.25 / pass</td><td>Cheap iteration — text unchanged</td></tr>
+        <tr><td class="mono">content pass</td><td class="mono">1.0 / pass</td><td>Expensive — re-layout from scratch</td></tr>
+      </table>
+      <p class="mono-note" style="margin-top:1rem">Example: a 10-page report with 5 images and 2 tables ≈ 10 + 5 + (2×10×0.5) = 25 units ≈ $0.50. Always estimate before you commit: POST /projects/:id/estimate.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Credits and packs">
+    <div class="section-inner">
+      <div class="instrument-head">
+        <svg class="inst-num" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.75"/>
+          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">2</text>
+        </svg>
+        <h2>Credits &amp; packs</h2>
+      </div>
+      <div class="section-copy">
+        <p>
+          Credits are a prepaid balance denominated in complexity units at the
+          same $0.02 rate the meter charges — no spread, no subscription. Packs
+          are bought once; a custom amount is allowed. The live catalogue is
+          always at <a href="https://billing.flatwrite.md/checkout/packs" target="_blank" rel="noopener">billing.flatwrite.md/checkout/packs</a>.
+        </p>
+      </div>
+      <table class="doc-table" style="max-width:44rem">
+        <tr><th>Pack</th><th>Price</th><th>Units</th></tr>
+        <tr><td class="mono">Starter</td><td class="mono">$5</td><td class="mono">250</td></tr>
+        <tr><td class="mono">Growth</td><td class="mono">$20</td><td class="mono">1,000</td></tr>
+        <tr><td class="mono">Scale</td><td class="mono">$50</td><td class="mono">2,500</td></tr>
+        <tr><td class="mono">Custom</td><td class="mono">any ≥ $0.50</td><td class="mono">amount ÷ $0.02</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Payment rails">
+    <div class="section-inner">
+      <div class="instrument-head">
+        <svg class="inst-num" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.75"/>
+          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">3</text>
+        </svg>
+        <h2>Payment rails</h2>
+      </div>
+      <div class="doc-grid">
+        <div class="doc-block">
+          <h3><span class="rail-tag">Stripe Checkout</span> &nbsp;cards → credits</h3>
+          <p>Buy a pack with a card; the balance lands on your customer wallet. Webhook-verified, idempotent — a paid session funds exactly once.</p>
+          <p class="mono-note">POST /checkout/credit-pack → Stripe session → /webhooks/stripe</p>
+        </div>
+        <div class="doc-block">
+          <h3><span class="rail-tag">x402</span> &nbsp;per-delivery, on-chain</h3>
+          <p>Anonymous agents pay per document in USDC on Base. <span class="mono">POST /projects/:id/deliver</span> answers <span class="mono">402</span> with a <span class="mono">PAYMENT-REQUIRED</span> header; settle and retry with the proof. No account, no signup.</p>
+          <p class="mono-note">Network eip155:8453 · facilitator x402.org</p>
+        </div>
+        <div class="doc-block">
+          <h3><span class="rail-tag">Metronome</span> &nbsp;account holders</h3>
+          <p>Usage events post to a Metronome contract for invoiced billing — the rail for customers who want a single token subscription across services rather than prepaid packs.</p>
+          <p class="mono-note">Event type flatwrite_pdf_delivery · billable metric sums complexity units</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="How a delivery flows">
+    <div class="section-inner">
+      <div class="instrument-head">
+        <svg class="inst-num" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.75"/>
+          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">4</text>
+        </svg>
+        <h2>How a delivery flows</h2>
+      </div>
+      <div class="section-copy">
+        <ol style="padding-left:1.2rem;color:var(--ink-soft)">
+          <li style="margin-bottom:.45rem"><strong style="color:var(--ink)">Open</strong> — <span class="mono">POST /projects</span> with the document; get a project id and a 24h TTL.</li>
+          <li style="margin-bottom:.45rem"><strong style="color:var(--ink)">Iterate</strong> — <span class="mono">passes</span> for style/content revisions; each pass is metered (0.25 / 1.0 units).</li>
+          <li style="margin-bottom:.45rem"><strong style="color:var(--ink)">Estimate</strong> — <span class="mono">POST /projects/:id/estimate</span> prices the final document before you pay.</li>
+          <li style="margin-bottom:.45rem"><strong style="color:var(--ink)">Deliver</strong> — <span class="mono">POST /projects/:id/deliver</span>; returns 402 when payment is due, else a signed R2 URL (15-minute token) to the PDF.</li>
+          <li><strong style="color:var(--ink)">Abandon</strong> — <span class="mono">POST /projects/:id/abandon</span> releases an unpaid project.</li>
+        </ol>
+        <p class="mono-note" style="margin-top:1rem">Default per-project budget cap: $2.00. Machine-readable rate card: GET https://billing.flatwrite.md/pricing</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <span class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in/" target="_blank" rel="noopener">thecontrarian.in</a></span>
+    <nav>
+      <a href="/">home</a>
+      <a href="/docs/">docs</a>
+      <a href="https://flatwrite.md/" target="_blank" rel="noopener">app</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">dark</button>
+    </nav>
+  </div>
+</footer>
+<script src="../theme.js"></script>
+</body>
+</html>

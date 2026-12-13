@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlatWrite API docs — flatwrite.creds.im</title>
+<meta name="description" content="FlatWrite public APIs for agents: render markdown to HTML, AI-assist documents, extract text from files, MCP tools, and metered PDF delivery.">
+<meta property="og:title" content="FlatWrite API docs">
+<meta property="og:description" content="Render, assist, extract, MCP — the FlatWrite API surface for agents and pipelines.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flatwrite.creds.im/docs/">
+<script>
+  try {
+    if (localStorage.getItem('creds-theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,850;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<style>
+  .doc-grid { display: grid; gap: 2.75rem; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+  .doc-block h3 {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+  }
+  .doc-block p, .doc-block li { color: var(--ink-soft); font-size: 0.95rem; }
+  .doc-block ul { padding-left: 1.2rem; margin: 0.4rem 0 0.8rem; }
+  .doc-block li { margin-bottom: 0.3rem; }
+  .doc-block p.mono-note { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.78rem; color: var(--ink-faint); margin-top: 0.5rem; }
+</style>
+</head>
+<body>
+
+<header class="wordmark">
+  <a class="host" href="/"><b>flatwrite</b>.creds.im</a>
+  <a class="up" href="https://creds.im/">creds.im</a>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 class="rise rise-1">API docs</h1>
+    <p class="hero-sub rise rise-2">
+      The FlatWrite HTTP surface, written for agents. Five services, one auth
+      model, OpenAPI at <a href="https://flatwrite.md/openapi.yaml" target="_blank" rel="noopener">flatwrite.md/openapi.yaml</a>.
+    </p>
+  </section>
+
+  <section class="section" aria-label="Authentication">
+    <div class="section-inner">
+      <div class="instrument-head">
+        <svg class="inst-num" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.75"/>
+          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">1</text>
+        </svg>
+        <h2>Authentication</h2>
+      </div>
+      <div class="section-copy">
+        <p>
+          Two credentials, deliberately separated. <strong>X-Api-Key</strong> is a
+          long-lived key for server-to-server calls — it is rejected when an
+          <span class="mono">Origin</span> header is present, so it can never leak
+          through browser-shipped JavaScript. <strong>X-Mcp-Token</strong> is a
+          short-lived HMAC token (60-second TTL) minted per host by
+          <span class="mono">POST /mcp-token</span>; browser clients use it instead.
+        </p>
+        <p>
+          Rate limits are per caller IP and reported on every response as
+          <span class="mono">X-RateLimit-Limit</span> /
+          <span class="mono">X-RateLimit-Remaining</span>. API keys are provisioned —
+          see <a href="/dashboard/">billing</a> for how access and credits work.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Services">
+    <div class="section-inner">
+      <div class="instrument-head">
+        <svg class="inst-num" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.75"/>
+          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">2</text>
+        </svg>
+        <h2>Services</h2>
+      </div>
+
+      <div class="doc-grid">
+        <div class="doc-block">
+          <h3>Render — markdown → HTML</h3>
+          <table class="doc-table">
+            <tr><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr>
+            <tr>
+              <td><span class="method post">POST</span> <span class="mono endpoint">render.flatwrite.md/render</span></td>
+              <td class="mono">X-Api-Key / X-Mcp-Token</td>
+              <td>Renders markdown (or a <span class="mono">markdownUrl</span>) into <span class="mono">{ head, body }</span> HTML fragments. CORS-open for browsers via preflight.</td>
+            </tr>
+          </table>
+<pre class="code"><span class="c"># render a document to HTML fragments</span>
+curl -X POST https://render.flatwrite.md/render \
+  -H 'Content-Type: application/json' \
+  -H 'X-Api-Key: $FLATWRITE_API_KEY' \
+  -d '{"markdown":"# Hello\n\nWorld","framework":"spectre"}'</pre>
+        </div>
+
+        <div class="doc-block">
+          <h3>Assist — AI document editing</h3>
+          <table class="doc-table">
+            <tr><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr>
+            <tr>
+              <td><span class="method post">POST</span> <span class="mono endpoint">assist.flatwrite.md/assist</span></td>
+              <td class="mono">X-Api-Key / X-Mcp-Token</td>
+              <td>Morph pipeline (Reflex → Router → Compact → Fast Models). Modes: <span class="mono">rewrite</span>, <span class="mono">shorten</span>, <span class="mono">fix_grammar</span>, <span class="mono">custom</span>. Stateless — nothing persisted.</td>
+            </tr>
+            <tr>
+              <td><span class="method post">POST</span> <span class="mono endpoint">assist.flatwrite.md/mcp-token</span></td>
+              <td class="mono">Origin allowlist</td>
+              <td>Mints a 60s <span class="mono">scope: assist</span> token for browser clients.</td>
+            </tr>
+            <tr>
+              <td><span class="method get">GET</span> <span class="mono endpoint">assist.flatwrite.md/health</span></td>
+              <td class="mono">—</td>
+              <td>Service health.</td>
+            </tr>
+          </table>
+<pre class="code"><span class="c"># AI-rewrite a selection of markdown</span>
+curl -X POST https://assist.flatwrite.md/assist \
+  -H 'Content-Type: application/json' \
+  -H 'X-Api-Key: $FLATWRITE_API_KEY' \
+  -d '{"markdown":"# Draft\n\nSome text","mode":"shorten"}'</pre>
+        </div>
+
+        <div class="doc-block">
+          <h3>Extract — documents → Markdown</h3>
+          <table class="doc-table">
+            <tr><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr>
+            <tr>
+              <td><span class="method post">POST</span> <span class="mono endpoint">extract.flatwrite.md/extract</span></td>
+              <td class="mono">X-Api-Key / X-Mcp-Token</td>
+              <td><span class="mono">multipart/form-data</span> file upload → deterministic Markdown. In-process WASM (AnyDoc + pdf-inspector); no upstream service. PDF, DOCX, PPTX, XLSX, CSV, EPUB.</td>
+            </tr>
+            <tr>
+              <td><span class="method post">POST</span> <span class="mono endpoint">extract.flatwrite.md/mcp-token</span></td>
+              <td class="mono">Origin allowlist</td>
+              <td>Mints a 60s <span class="mono">scope: mcp</span> token for browser clients.</td>
+            </tr>
+          </table>
+<pre class="code"><span class="c"># extract a PDF to markdown</span>
+curl -X POST https://extract.flatwrite.md/extract \
+  -H 'X-Api-Key: $FLATWRITE_API_KEY' \
+  -F 'file=@document.pdf'</pre>
+        </div>
+
+        <div class="doc-block">
+          <h3>MCP — agent tools</h3>
+          <table class="doc-table">
+            <tr><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr>
+            <tr>
+              <td><span class="method post">POST</span> <span class="mono endpoint">mcp.flatwrite.md/mcp</span></td>
+              <td class="mono">per-tool</td>
+              <td>Model Context Protocol server exposing FlatWrite tools (<span class="mono">render_markdown</span>, document tools) to MCP clients.</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="doc-block">
+          <h3>Billing — metered PDF delivery</h3>
+          <table class="doc-table">
+            <tr><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr>
+            <tr>
+              <td><span class="method get">GET</span> <span class="mono endpoint">billing.flatwrite.md/pricing</span></td>
+              <td class="mono">open</td>
+              <td>Current rate card and currency.</td>
+            </tr>
+            <tr>
+              <td><span class="method get">GET</span> <span class="mono endpoint">billing.flatwrite.md/checkout/packs</span></td>
+              <td class="mono">open</td>
+              <td>Prepaid credit-pack catalogue.</td>
+            </tr>
+            <tr>
+              <td><span class="method post">POST</span> <span class="mono endpoint">billing.flatwrite.md/projects/:id/*</span></td>
+              <td class="mono">X-Api-Key</td>
+              <td>Project lifecycle: <span class="mono">estimate</span>, <span class="mono">passes</span>, <span class="mono">budget</span>, <span class="mono">deliver</span> (x402-gated), <span class="mono">abandon</span>.</td>
+            </tr>
+            <tr>
+              <td><span class="method get">GET</span> <span class="mono endpoint">billing.flatwrite.md/customers/:id/credits</span></td>
+              <td class="mono">X-Api-Key</td>
+              <td>Prepaid balance and ledger history.</td>
+            </tr>
+          </table>
+          <p class="mono-note">deliver returns 402 + PAYMENT-REQUIRED header when payment is due; settle via x402 (Base) or a funded credit balance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Billing model">
+    <div class="section-inner">
+      <div class="instrument-head">
+        <svg class="inst-num" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.75"/>
+          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">3</text>
+        </svg>
+        <h2>Billing model</h2>
+      </div>
+      <div class="section-copy">
+        <p>
+          Humans use <a href="https://flatwrite.md/" target="_blank" rel="noopener">flatwrite.md</a>
+          free. Agentic use is metered: documents are priced by complexity
+          (pages, structure, media) and paid from a prepaid credit balance —
+          bought as Stripe credit packs, settled per-document over x402 on Base,
+          or billed to a Metronome account for account holders. See
+          <a href="/dashboard/">the pricing page</a> for the current scheme.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <span class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in/" target="_blank" rel="noopener">thecontrarian.in</a></span>
+    <nav>
+      <a href="/">home</a>
+      <a href="/dashboard/">billing</a>
+      <a href="https://flatwrite.md/" target="_blank" rel="noopener">app</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">dark</button>
+    </nav>
+  </div>
+</footer>
+<script src="../theme.js"></script>
+</body>
+</html>
