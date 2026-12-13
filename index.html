@@ -9,6 +9,7 @@
 <meta property="og:description" content="Check the creds. Verification instruments for the public — first up: is this image real?">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://creds.im/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script>
   // No-flash theme bootstrap: apply the saved theme before first paint.
   // Light is the default; dark exists only by explicit choice.
@@ -27,10 +28,11 @@
     --canvas-raised: oklch(0.995 0.001 250);
     --ink: oklch(0.21 0.015 260);
     --ink-soft: oklch(0.42 0.015 260);
-    --ink-faint: oklch(0.55 0.012 260);
+    --ink-faint: oklch(0.52 0.012 260);
     --rule: oklch(0.21 0.015 260 / 0.14);
     --rule-strong: oklch(0.21 0.015 260 / 0.32);
     --accent: oklch(0.45 0.16 255);
+    --danger: oklch(0.5 0.16 25);
     --focus-ring: oklch(0.55 0.15 255);
     color-scheme: light;
   }
@@ -46,12 +48,14 @@
     --rule: oklch(0.93 0.005 250 / 0.16);
     --rule-strong: oklch(0.93 0.005 250 / 0.38);
     --accent: oklch(0.75 0.12 250);
+    --danger: oklch(0.78 0.14 30);
     --focus-ring: oklch(0.7 0.13 250);
     color-scheme: dark;
   }
   :root[data-theme="dark"] .chip-signed  { color: oklch(0.8 0.12 155); }
   :root[data-theme="dark"] .chip-ai      { color: oklch(0.82 0.12 65); }
   :root[data-theme="dark"] .chip-invalid { color: oklch(0.78 0.14 30); }
+  :root[data-theme="dark"] .chip-none { color: var(--ink); }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -121,6 +125,7 @@
     display: block;
   }
   .hook-label--below { margin: 0.6rem 0 0; }
+  .hook-label--error { color: var(--danger); }
   .hook-row { display: flex; gap: 0.6rem; }
   .hook-input {
     flex: 1;
@@ -134,6 +139,7 @@
     padding: 0.72rem 0.9rem;
   }
   .hook-input::placeholder { color: var(--ink-faint); }
+  .hook-input[aria-invalid="true"] { border-color: var(--danger); }
   .hook-button {
     font-family: 'Archivo', sans-serif;
     font-weight: 700;
@@ -309,12 +315,19 @@
   .foot-copy a { color: inherit; }
   footer nav { display: flex; gap: 1.25rem; font-size: 0.8rem; align-items: baseline; }
   footer nav a {
+    position: relative;
     font-family: 'IBM Plex Mono', ui-monospace, monospace;
     color: var(--ink-faint);
     text-decoration: none;
   }
+  footer nav a::after, .theme-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -0.85rem -0.5rem;
+  }
   footer nav a:hover { color: var(--ink); }
   .theme-toggle {
+    position: relative;
     font-family: 'IBM Plex Mono', ui-monospace, monospace;
     font-size: 0.8rem;
     color: var(--ink-faint);
@@ -364,22 +377,24 @@
       </div>
 
       <form class="hook rise rise-3" id="check-form" action="https://c2pa.creds.im/app/" method="get" target="_blank" rel="noopener">
+        <label class="hook-label" for="uri">Image URL</label>
         <div class="hook-row">
-          <input class="hook-input" type="url" id="uri" name="uri" inputmode="url"
-                 placeholder="https://example.com/photo.jpg" autocomplete="off" spellcheck="false">
+          <input class="hook-input" type="text" id="uri" name="uri" inputmode="url"
+                 placeholder="https://example.com/photo.jpg" autocomplete="off" spellcheck="false"
+                 aria-describedby="uri-help">
           <button class="hook-button" type="submit">Check it</button>
         </div>
-        <label class="hook-label hook-label--below" for="uri">Try it — paste a link to any image on the web</label>
+        <p class="hook-label hook-label--below" id="uri-help" aria-live="polite">Try it — paste a link to any image on the web</p>
       </form>
 
       <div class="samples">
         <span class="hook-label">Or try a real photograph — view their embedded content credentials</span>
         <ul class="thumb-list">
-          <li><a href="https://c2pa.creds.im/app/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FAyodhya-TIME%2FMS202401-Ayodhya0878.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="MS202401-Ayodhya0878.jpg — open in the verifier"><img src="samples/sample-ayodhya.jpg" alt="MS202401-Ayodhya0878.jpg" width="96" height="72"></a></li>
-          <li><a href="https://c2pa.creds.im/app/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FCHILE%2FDSCF1610.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="DSCF1610.jpg — open in the verifier"><img src="samples/sample-chile.jpg" alt="DSCF1610.jpg" width="96" height="72"></a></li>
-          <li><a href="https://c2pa.creds.im/app/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FNAGALAND%2FMS201912-Nagaland0340.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="MS201912-Nagaland0340.jpg — open in the verifier"><img src="samples/sample-nagaland.jpg" alt="MS201912-Nagaland0340.jpg" width="96" height="72"></a></li>
-          <li><a href="https://c2pa.creds.im/app/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FHONGKONG%2FMS202309-HongKong0469-Enhanced-NR.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="MS202309-HongKong0469-Enhanced-NR.jpg — open in the verifier"><img src="samples/sample-hongkong.jpg" alt="MS202309-HongKong0469-Enhanced-NR.jpg" width="96" height="72"></a></li>
-          <li><a href="https://c2pa.creds.im/app/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FGHANA%2FDSCF9243.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="DSCF9243.jpg — open in the verifier"><img src="samples/sample-ghana.jpg" alt="DSCF9243.jpg" width="96" height="72"></a></li>
+          <li><a href="https://c2pa.creds.im/app/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FAyodhya-TIME%2FMS202401-Ayodhya0878.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="Ayodhya riverbank photograph — open in the verifier"><img src="samples/sample-ayodhya.jpg" alt="Open the Ayodhya riverbank photograph in the verifier" width="96" height="72"></a></li>
+          <li><a href="https://c2pa.creds.im/app/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FCHILE%2FDSCF1610.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="Chilean desert landscape photograph — open in the verifier"><img src="samples/sample-chile.jpg" alt="Open the Chilean desert landscape photograph in the verifier" width="96" height="72"></a></li>
+          <li><a href="https://c2pa.creds.im/app/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FNAGALAND%2FMS201912-Nagaland0340.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="Nagaland portrait among red foliage — open in the verifier"><img src="samples/sample-nagaland.jpg" alt="Open the Nagaland portrait among red foliage in the verifier" width="96" height="72"></a></li>
+          <li><a href="https://c2pa.creds.im/app/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FHONGKONG%2FMS202309-HongKong0469-Enhanced-NR.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="Rainy Hong Kong street photograph — open in the verifier"><img src="samples/sample-hongkong.jpg" alt="Open the rainy Hong Kong street photograph in the verifier" width="96" height="72"></a></li>
+          <li><a href="https://c2pa.creds.im/app/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FGHANA%2FDSCF9243.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="City moonrise photograph — open in the verifier"><img src="samples/sample-ghana.jpg" alt="Open the city moonrise photograph in the verifier" width="96" height="72"></a></li>
         </ul>
       </div>
 
@@ -448,7 +463,7 @@
           </p>
           <ul class="verdict-list">
             <li><span class="verdict-chip chip-none">render</span><span>markdown → HTML fragments</span></li>
-            <li><span class="verdict-chip chip-none">assist</span><span>AI editing via the Morph pipeline</span></li>
+            <li><span class="verdict-chip chip-none">assist</span><span>AI editing via a single model call</span></li>
             <li><span class="verdict-chip chip-none">extract</span><span>PDF · DOCX · PPTX → Markdown</span></li>
             <li><span class="verdict-chip chip-none">deliver</span><span>metered PDF output, paid per document</span></li>
           </ul>
@@ -499,17 +514,45 @@
   // Paste-and-go: the form GETs the viewer with ?uri= prefilled. Users who
   // land here with a bare paste in the wrong place still end up verified.
   document.getElementById('check-form').addEventListener('submit', function (e) {
+    e.preventDefault();
     var input = document.getElementById('uri');
+    var help = document.getElementById('uri-help');
+    var originalHelp = 'Try it — paste a link to any image on the web';
     var v = input.value.trim();
-    if (!v) {
-      e.preventDefault();
-      input.focus();
-      input.placeholder = 'paste an image link first';
-    } else if (!/^https?:\/\//i.test(v)) {
-      e.preventDefault();
-      input.value = 'https://' + v.replace(/^\/+/, '');
-      this.submit();
+
+    if (v && !/^https?:\/\//i.test(v)) {
+      v = 'https://' + v.replace(/^\/+/, '');
     }
+
+    var normalized = null;
+    try {
+      var url = new URL(v);
+      var publicHost = url.hostname === 'localhost' || url.hostname.includes('.');
+      if ((url.protocol === 'http:' || url.protocol === 'https:') && publicHost && !/\s/.test(v)) {
+        normalized = url.href;
+      }
+    } catch (err) {}
+
+    if (!normalized) {
+      input.setAttribute('aria-invalid', 'true');
+      help.textContent = v ? 'That does not look like an image URL.' : 'Paste an image link first.';
+      help.classList.add('hook-label--error');
+      input.focus();
+      return;
+    }
+
+    input.removeAttribute('aria-invalid');
+    help.textContent = originalHelp;
+    help.classList.remove('hook-label--error');
+    input.value = normalized;
+    this.submit();
+  });
+
+  document.getElementById('uri').addEventListener('input', function () {
+    var help = document.getElementById('uri-help');
+    this.removeAttribute('aria-invalid');
+    help.textContent = 'Try it — paste a link to any image on the web';
+    help.classList.remove('hook-label--error');
   });
 
   // Manual theme: the button reads the mode it switches to. Choice persists

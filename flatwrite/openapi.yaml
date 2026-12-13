@@ -2,13 +2,16 @@ openapi: 3.0.3
 info:
   title: FlatWrite API
   version: 0.4.0
+  license:
+    name: AGPL-3.0
+    url: https://www.gnu.org/licenses/agpl-3.0.html
   description: |
     FlatWrite public APIs, all served from `https://flatwrite.creds.im`:
 
     - **Render** — `POST /v1/render` renders markdown (or a markdown URL)
       into `{ head, body }` HTML fragments.
-    - **Assist** — `POST /v1/assist` runs the Morph-powered document AI
-      pipeline (Reflex → Router → Compact → Fast Models).
+    - **Assist** — `POST /v1/assist` runs AI document editing
+      (rewrite, shorten, fix grammar, or a custom instruction).
     - **Extract** — `POST /v1/extract` converts document files
       (PDF, DOCX, PPTX, XLSX, CSV, EPUB, …) to Markdown via in-process
       WASM conversion.
@@ -26,7 +29,7 @@ info:
     overdraw the wallet fails with `402` and an `available_micros`
     balance; an unknown or revoked key fails with `401`.
 
-    See also `docs/MORPH-ASSIST.md` and `workers/flatwrite-extract/README.md`.
+    See also `docs/ASSIST.md` and `workers/flatwrite-extract/README.md`.
   contact:
     name: Mahesh Shantaram
     url: https://thecontrarian.in
@@ -39,7 +42,7 @@ tags:
   - name: render
     description: Render markdown into HTML head/body fragments
   - name: assist
-    description: AI document assist via Morph
+    description: AI document assist
   - name: extract
     description: Convert document files (PDF, DOCX, PPTX, XLSX, CSV, EPUB, etc.) to Markdown
   - name: projects
@@ -51,6 +54,7 @@ security:
 paths:
   /v1/render:
     options:
+      operationId: corsRender
       summary: CORS preflight
       description: |
         Returns the CORS headers required for browser clients to call the
@@ -69,6 +73,7 @@ paths:
             Access-Control-Max-Age:
               schema: { type: string }
     post:
+      operationId: renderMarkdown
       tags: [render]
       summary: Render markdown (or a markdown URL) to HTML fragments
       description: |
@@ -103,12 +108,12 @@ paths:
           text/yaml:
             schema:
               type: object
+              description: |
+                YAML form: `url` points at raw markdown; every other key is a
+                design parameter forwarded to the renderer.
               required: [url]
               properties:
                 url: { type: string, format: uri }
-            description: |
-              YAML form: `url` points at raw markdown; every other key is a
-              design parameter forwarded to the renderer.
       responses:
         '200':
           description: Rendered HTML fragments
@@ -195,6 +200,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/render/token:
     post:
+      operationId: mintRenderToken
       tags: [render]
       summary: Mint a short-lived browser token for /v1/render
       description: |
@@ -231,11 +237,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/assist:
     post:
+      operationId: assistDocument
       tags: [assist]
-      summary: AI-assist a markdown document (Morph pipeline)
+      summary: AI-assist a markdown document
       description: |
-        Runs Reflex → Model Router → Compact (optional) → Fast Models and
-        returns edited markdown. Selection-aware. Does not persist state.
+        Runs a single model call and returns edited markdown.
+        Selection-aware. Does not persist state.
 
         A `creds_live_` key is metered per call at the flatwrite assist
         rate — billed per token with a 1,000-micros minimum. Browser clients
@@ -285,7 +292,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/AssistResponse'
         '400':
-          description: Validation or reflex block
+          description: Validation or upstream model error
           content:
             application/json:
               schema:
@@ -312,7 +319,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/AssistErrorResponse'
         '502':
-          description: Upstream Morph failure
+          description: Upstream model failure
           content:
             application/json:
               schema:
@@ -325,6 +332,7 @@ paths:
                 $ref: '#/components/schemas/AssistErrorResponse'
   /v1/assist/token:
     post:
+      operationId: mintAssistToken
       tags: [assist]
       summary: Mint a short-lived browser token for /v1/assist
       description: |
@@ -359,6 +367,7 @@ paths:
                 $ref: '#/components/schemas/AssistErrorResponse'
   /v1/assist/health:
     get:
+      operationId: getAssistHealth
       tags: [assist]
       summary: Assist service health
       security: []
@@ -372,9 +381,10 @@ paths:
                 properties:
                   ok: { type: boolean, enum: [true] }
                   service: { type: string, enum: [flatwrite-assist] }
-                  morphConfigured: { type: boolean }
+                  llmConfigured: { type: boolean }
   /v1/extract:
     options:
+      operationId: corsExtract
       summary: CORS preflight
       description: |
         Returns the CORS headers required for browser clients to call the
@@ -394,6 +404,7 @@ paths:
             Access-Control-Max-Age:
               schema: { type: string }
     post:
+      operationId: extractDocument
       tags: [extract]
       summary: Convert an uploaded document to Markdown
       description: |
@@ -503,6 +514,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/extract/token:
     post:
+      operationId: mintExtractToken
       tags: [extract]
       summary: Mint a short-lived browser token for /v1/extract
       description: |
@@ -537,6 +549,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/projects:
     post:
+      operationId: createProject
       tags: [projects]
       summary: Open a delivery project
       description: |
@@ -610,6 +623,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/projects/{projectId}:
     get:
+      operationId: getProject
       tags: [projects]
       summary: Project status
       description: |
@@ -651,6 +665,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/projects/{projectId}/passes:
     post:
+      operationId: recordProjectPass
       tags: [projects]
       summary: Record a work pass
       description: |
@@ -711,6 +726,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/projects/{projectId}/budget:
     post:
+      operationId: raiseProjectBudget
       tags: [projects]
       summary: Raise the project budget
       description: |
@@ -767,6 +783,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/projects/{projectId}/estimate:
     post:
+      operationId: estimateProject
       tags: [projects]
       summary: Price a document without opening a project
       description: |
@@ -823,6 +840,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/projects/{projectId}/deliver:
     post:
+      operationId: deliverProject
       tags: [projects]
       summary: Deliver the PDF — the one billable event
       description: |
@@ -913,6 +931,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/projects/{projectId}/abandon:
     post:
+      operationId: abandonProject
       tags: [projects]
       summary: Abandon the project
       description: |
@@ -932,7 +951,9 @@ paths:
                 type: object
                 properties:
                   project: { $ref: '#/components/schemas/ProjectSummary' }
-                  event: { type: 'null' }
+                  event:
+                    type: object
+                    nullable: true
                   billed: { type: boolean, enum: [false] }
         '401':
           description: Missing or invalid creds.im key
@@ -948,6 +969,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/projects/{projectId}/document.pdf:
     get:
+      operationId: downloadProjectDocument
       tags: [projects]
       summary: Download the delivered PDF
       description: |
@@ -989,6 +1011,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /mcp:
     post:
+      operationId: invokeMcp
       tags: [mcp]
       summary: MCP endpoint (Streamable HTTP)
       description: |
@@ -1023,6 +1046,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /api/import-url:
     post:
+      operationId: importUrlRetired
       tags: [extract]
       summary: Retired server-side URL import endpoint
       deprecated: true
@@ -1043,6 +1067,7 @@ paths:
                 $ref: '#/components/schemas/EndpointRetiredResponse'
   /api/fetch-document:
     post:
+      operationId: fetchDocument
       tags: [extract]
       summary: Fetch a document URL for browser-local conversion
       description: |
@@ -1227,7 +1252,7 @@ components:
           description: HTML to inject into <body>.
     AssistResponse:
       type: object
-      required: [ok, markdown, piece, scope]
+      required: [ok, markdown, piece, scope, explanation, model, usage, selection]
       properties:
         ok: { type: boolean, enum: [true] }
         markdown: { type: string }
@@ -1235,19 +1260,21 @@ components:
         scope: { type: string, enum: [selection, document] }
         explanation: { type: string }
         model: { type: string }
-        routing:
-          type: object
-          properties:
-            tier: { type: string }
-            difficulty: { type: string }
-            confidence: { type: number, nullable: true }
-            domain: { type: string, nullable: true }
-        compacted: { type: boolean }
         usage:
           type: object
           nullable: true
-        reflex:
+          required: [inputTokens, outputTokens, totalTokens]
+          properties:
+            inputTokens: { type: integer, nullable: true }
+            outputTokens: { type: integer, nullable: true }
+            totalTokens: { type: integer, nullable: true }
+        selection:
           type: object
+          nullable: true
+          required: [start, end]
+          properties:
+            start: { type: integer, minimum: 0 }
+            end: { type: integer, minimum: 0 }
     AssistErrorResponse:
       type: object
       required: [ok, error]
@@ -1297,7 +1324,7 @@ components:
             - RENDER_FAILED
             - ASSIST_FAILED
             - EMPTY_MODEL_OUTPUT
-            - MORPH_CHAT_FAILED
+            - LLM_CHAT_FAILED
             - EMPTY_FILE
             - BAD_REQUEST
             - ENDPOINT_RETIRED

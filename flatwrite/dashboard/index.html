@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>FlatWrite pricing — flatwrite.creds.im</title>
 <meta name="description" content="FlatWrite API pricing on the shared creds.im wallet: render, assist, extract, and metered PDF delivery — plus $1.00 of free credit every month.">
 <meta property="og:title" content="FlatWrite pricing">
@@ -23,6 +24,7 @@
 <style>
   .price-hero { font-family: 'Archivo', sans-serif; font-weight: 850; font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1; letter-spacing: -0.025em; }
   .doc-grid { display: grid; gap: 2.75rem; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+  .doc-block { min-width: 0; }
   .doc-block h3 {
     font-family: 'Archivo', sans-serif;
     font-weight: 700;
@@ -47,6 +49,7 @@
     text-decoration: none;
   }
   .cta:hover { opacity: 0.86; }
+  .cta:active { transform: translateY(1px); }
 </style>
 </head>
 <body>
@@ -78,8 +81,11 @@
         <h2>The rate card</h2>
       </div>
       <table class="doc-table" style="max-width:44rem">
-        <tr><th>Service</th><th>Endpoint</th><th>Price</th></tr>
-        <tr>
+        <thead>
+          <tr><th>Service</th><th>Endpoint</th><th>Price</th></tr>
+        </thead>
+        <tbody>
+                  <tr>
           <td>Render</td>
           <td class="mono">POST /v1/render</td>
           <td class="mono">$0.0005 / call</td>
@@ -99,6 +105,7 @@
           <td class="mono">POST /v1/projects/{id}/deliver</td>
           <td class="mono">$0.02 / complexity unit</td>
         </tr>
+        </tbody>
       </table>
       <p class="mono-note" style="margin-top:1rem">
         Browser token calls (<span class="mono">X-Mcp-Token</span>) and the operator key are unmetered.
@@ -129,14 +136,18 @@
         </p>
       </div>
       <table class="doc-table" style="max-width:44rem">
-        <tr><th>Term</th><th>Weight</th><th>What it captures</th></tr>
-        <tr><td class="mono">page</td><td class="mono">1.0 / page</td><td>Laid-out content — the unit of document size</td></tr>
+        <thead>
+          <tr><th>Term</th><th>Weight</th><th>What it captures</th></tr>
+        </thead>
+        <tbody>
+                  <tr><td class="mono">page</td><td class="mono">1.0 / page</td><td>Laid-out content — the unit of document size</td></tr>
         <tr><td class="mono">table row</td><td class="mono">0.5 / row</td><td>Rows are where pagination hurts</td></tr>
         <tr><td class="mono">math expression</td><td class="mono">0.25 / expr</td><td>KaTeX layout and font substitution</td></tr>
         <tr><td class="mono">image</td><td class="mono">1.0 / image</td><td>Decode, scale, embed</td></tr>
         <tr><td class="mono">code block</td><td class="mono">0.5 / block</td><td>Monospace layout, long lines</td></tr>
         <tr><td class="mono">style pass</td><td class="mono">0.25 / pass</td><td>Cheap iteration — text unchanged</td></tr>
         <tr><td class="mono">content pass</td><td class="mono">1.0 / pass</td><td>Expensive — re-layout from scratch</td></tr>
+        </tbody>
       </table>
       <p class="mono-note" style="margin-top:1rem">Example: a 10-page report with 5 images and 2 tables ≈ 10 + 5 + (2×10×0.5) = 25 units ≈ $0.50. Always estimate before you commit: POST /v1/projects/{id}/estimate.</p>
     </div>
@@ -168,7 +179,7 @@
 <footer>
   <div class="foot-inner">
     <span class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in/" target="_blank" rel="noopener">thecontrarian.in</a></span>
-    <nav>
+    <nav aria-label="Footer">
       <a href="/">home</a>
       <a href="/docs/">docs</a>
       <a href="https://flatwrite.md/" target="_blank" rel="noopener">app</a>

@@ -9,6 +9,7 @@ rm -rf .deploy-stage
 mkdir -p .deploy-stage
 
 cp index.html .deploy-stage/
+cp favicon.svg .deploy-stage/
 cp -R opman .deploy-stage/
 cp -R functions .deploy-stage/
 cp -R samples .deploy-stage/

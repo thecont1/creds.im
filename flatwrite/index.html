@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>flatwrite.creds.im — FlatWrite</title>
 <meta name="description" content="FlatWrite: markdown publishing for humans and agents. Free for people at flatwrite.md; metered API access for software.">
 <meta property="og:title" content="flatwrite.creds.im — FlatWrite">
@@ -32,7 +33,12 @@
     flex-wrap: wrap;
     gap: 0.4rem 1.4rem;
   }
-  .api-strip a { color: var(--ink-soft); text-decoration: none; }
+  .api-strip a { position: relative; color: var(--ink-soft); text-decoration: none; }
+  .api-strip a::after {
+    content: '';
+    position: absolute;
+    inset: -0.85rem -0.5rem;
+  }
   .api-strip a:hover { color: var(--ink); text-decoration: underline; }
   .api-strip .lbl {
     width: 100%;
@@ -119,7 +125,7 @@
 <footer>
   <div class="foot-inner">
     <span class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in/" target="_blank" rel="noopener">thecontrarian.in</a></span>
-    <nav>
+    <nav aria-label="Footer">
       <a href="/docs/">docs</a>
       <a href="/dashboard/">pricing</a>
       <a href="https://flatwrite.md/" target="_blank" rel="noopener">app</a>

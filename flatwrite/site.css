@@ -6,12 +6,13 @@
   --canvas-raised: oklch(0.995 0.001 250);
   --ink: oklch(0.21 0.015 260);
   --ink-soft: oklch(0.42 0.015 260);
-  --ink-faint: oklch(0.55 0.012 260);
+  --ink-faint: oklch(0.52 0.012 260);
   --rule: oklch(0.21 0.015 260 / 0.14);
   --rule-strong: oklch(0.21 0.015 260 / 0.32);
   --live: oklch(0.62 0.15 155);
   --live-ink: oklch(0.42 0.11 155);
   --accent: oklch(0.45 0.16 255);
+  --danger: oklch(0.5 0.16 25);
   --focus-ring: oklch(0.55 0.15 255);
   color-scheme: light;
 }
@@ -29,9 +30,12 @@
   --live: oklch(0.72 0.15 155);
   --live-ink: oklch(0.78 0.13 155);
   --accent: oklch(0.75 0.12 250);
+  --danger: oklch(0.78 0.14 30);
   --focus-ring: oklch(0.7 0.13 250);
   color-scheme: dark;
 }
+
+:root[data-theme="dark"] .method { color: var(--ink); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -89,6 +93,12 @@ a:focus-visible, input:focus-visible, button:focus-visible {
   text-decoration: none;
 }
 .wordmark .up:hover { color: var(--ink); }
+.wordmark a, footer nav a, .theme-toggle { position: relative; }
+.wordmark a::after, footer nav a::after, .theme-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -0.85rem -0.5rem;
+}
 
 /* ---------- hero ---------- */
 
@@ -225,6 +235,11 @@ h2 {
 .doc-table td:first-child { white-space: nowrap; }
 .doc-table .mono { font-size: 0.82rem; }
 .doc-table .endpoint { color: var(--accent); }
+@media (max-width: 560px) {
+  .doc-table { font-size: 0.84rem; }
+  .doc-table td:first-child { white-space: normal; }
+  .doc-table th, .doc-table td { overflow-wrap: anywhere; }
+}
 
 pre.code {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
