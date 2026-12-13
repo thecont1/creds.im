@@ -124,6 +124,7 @@
     margin-bottom: 0.6rem;
     display: block;
   }
+  .hook-label--below { margin: 0.6rem 0 0; }
   .hook-row { display: flex; gap: 0.6rem; }
   .hook-input {
     flex: 1;
@@ -152,11 +153,6 @@
   }
   .hook-button:hover { opacity: 0.86; }
   .hook-button:active { transform: translateY(1px); }
-  .hook-note {
-    margin-top: 0.55rem;
-    font-size: 0.8rem;
-    color: var(--ink-faint);
-  }
 
   .samples { margin-top: 1.15rem; }
   .thumb-list {
@@ -399,17 +395,16 @@
       </div>
 
       <form class="hook rise rise-3" id="check-form" action="https://c2pa.creds.im/" method="get" target="_blank" rel="noopener">
-        <label class="hook-label" for="uri">Try it — paste a link to any image on the web</label>
         <div class="hook-row">
           <input class="hook-input" type="url" id="uri" name="uri" inputmode="url"
                  placeholder="https://example.com/photo.jpg" autocomplete="off" spellcheck="false">
           <button class="hook-button" type="submit">Check it</button>
         </div>
-        <p class="hook-note">Runs in your browser — the image is verified, not collected.</p>
+        <label class="hook-label hook-label--below" for="uri">Try it — paste a link to any image on the web</label>
       </form>
 
       <div class="samples">
-        <span class="hook-label">Or try a real photograph — each carries content credentials</span>
+        <span class="hook-label">Or try a real photograph — view their embedded content credentials</span>
         <ul class="thumb-list">
           <li><a href="https://c2pa.creds.im/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FAyodhya-TIME%2FMS202401-Ayodhya0878.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="MS202401-Ayodhya0878.jpg — open in the verifier"><img src="samples/sample-ayodhya.jpg" alt="MS202401-Ayodhya0878.jpg" width="96" height="72"></a></li>
           <li><a href="https://c2pa.creds.im/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FCHILE%2FDSCF1610.jpg%3Fraw%3D1" target="_blank" rel="noopener" title="DSCF1610.jpg — open in the verifier"><img src="samples/sample-chile.jpg" alt="DSCF1610.jpg" width="96" height="72"></a></li>
