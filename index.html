@@ -30,8 +30,6 @@
     --ink-faint: oklch(0.55 0.012 260);
     --rule: oklch(0.21 0.015 260 / 0.14);
     --rule-strong: oklch(0.21 0.015 260 / 0.32);
-    --live: oklch(0.62 0.15 155);
-    --live-ink: oklch(0.42 0.11 155);
     --accent: oklch(0.45 0.16 255);
     --focus-ring: oklch(0.55 0.15 255);
     color-scheme: light;
@@ -47,8 +45,6 @@
     --ink-faint: oklch(0.65 0.01 250);
     --rule: oklch(0.93 0.005 250 / 0.16);
     --rule-strong: oklch(0.93 0.005 250 / 0.38);
-    --live: oklch(0.72 0.15 155);
-    --live-ink: oklch(0.78 0.13 155);
     --accent: oklch(0.75 0.12 250);
     --focus-ring: oklch(0.7 0.13 250);
     color-scheme: dark;
@@ -220,32 +216,6 @@
     letter-spacing: -0.02em;
     line-height: 1.05;
   }
-  .live-badge {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--live-ink);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    transform: translateY(-0.2em);
-  }
-  .live-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--live);
-    display: inline-block;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .live-dot { animation: live-pulse 2.4s ease-out infinite; }
-    @keyframes live-pulse {
-      0%   { box-shadow: 0 0 0 0 oklch(0.62 0.15 155 / 0.5); }
-      70%  { box-shadow: 0 0 0 0.55rem oklch(0.62 0.15 155 / 0); }
-      100% { box-shadow: 0 0 0 0 oklch(0.62 0.15 155 / 0); }
-    }
-  }
   .instrument-body {
     margin-top: clamp(2rem, 4vw, 3rem);
     display: grid;
@@ -391,7 +361,6 @@
           <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">1</text>
         </svg>
         <h2 id="instrument">Content Credentials Verifier</h2>
-        <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>live</span>
       </div>
 
       <form class="hook rise rise-3" id="check-form" action="https://c2pa.creds.im/app/" method="get" target="_blank" rel="noopener">
@@ -467,7 +436,6 @@
           <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">2</text>
         </svg>
         <h2 id="flatwrite">FlatWrite</h2>
-        <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>live</span>
       </div>
 
       <div class="instrument-body">
