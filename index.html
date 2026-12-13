@@ -92,7 +92,8 @@
     font-size: clamp(1.05rem, 2vw, 1.3rem);
     line-height: 1.5;
     color: var(--ink-soft);
-    max-width: 34rem;
+    max-width: 42rem;
+    text-wrap: balance;
   }
   .hero-sub strong { color: var(--ink); font-weight: 600; }
 
@@ -178,12 +179,6 @@
     border-top: 1px solid var(--rule);
   }
   .section-inner { max-width: 1200px; }
-  .section-num {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 0.75rem;
-    color: var(--ink-faint);
-    letter-spacing: 0.1em;
-  }
   .instrument-head {
     display: flex;
     align-items: baseline;
@@ -225,9 +220,9 @@
     }
   }
   .instrument-body {
-    margin-top: clamp(1.25rem, 3vw, 2rem);
+    margin-top: clamp(2rem, 4vw, 3rem);
     display: grid;
-    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 32rem) minmax(0, 26rem);
     gap: clamp(1.75rem, 5vw, 4.5rem);
   }
   @media (max-width: 760px) {
@@ -238,14 +233,12 @@
   .verdict-list {
     list-style: none;
     margin-top: 1.4rem;
-    border-top: 1px solid var(--rule);
   }
   .verdict-list li {
     display: flex;
     align-items: baseline;
     gap: 0.85rem;
-    padding: 0.55rem 0;
-    border-bottom: 1px solid var(--rule);
+    padding: 0.42rem 0;
     font-size: 0.92rem;
   }
   .verdict-chip {
@@ -306,16 +299,6 @@
     .link-desc { text-align: left; }
   }
 
-  /* ---------- forge ---------- */
-
-  .forge p {
-    max-width: 34rem;
-    color: var(--ink-soft);
-    margin-top: 0.9rem;
-    font-size: 1.02rem;
-  }
-  .forge p strong { color: var(--ink); font-weight: 600; }
-
   /* ---------- footer ---------- */
 
   footer {
@@ -327,13 +310,7 @@
     gap: 1rem;
     flex-wrap: wrap;
   }
-  footer .foot-line {
-    font-size: 0.85rem;
-    color: var(--ink-faint);
-  }
-  footer .foot-line em { color: var(--ink-soft); font-style: normal; }
-  .foot-brand { display: flex; flex-direction: column; gap: 0.3rem; }
-  .foot-copy { font-size: 0.8rem; color: var(--ink-faint); }
+  .foot-copy { font-size: 0.85rem; color: var(--ink-faint); }
   .foot-copy a { color: inherit; }
   footer nav { display: flex; gap: 1.25rem; font-size: 0.8rem; }
   footer nav a {
@@ -442,25 +419,10 @@
       </div>
     </div>
   </section>
-
-  <section class="section forge" aria-labelledby="forge">
-    <div class="section-inner">
-      <p class="section-num">the forge</p>
-      <h2 id="forge" style="margin-top: 0.9rem;">More instruments coming</h2>
-      <p>
-        creds.im is a workshop, not a wrapper. Each instrument does one
-        verification job and does it honestly. When the next one is real,
-        it will be listed here — <strong>not before</strong>.
-      </p>
-    </div>
-  </section>
 </main>
 
 <footer>
-  <div class="foot-brand">
-    <p class="foot-line">creds.im — <em>this page is exactly what it says it is.</em></p>
-    <p class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in" target="_blank" rel="noopener">thecontrarian.in</a></p>
-  </div>
+  <p class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in" target="_blank" rel="noopener">thecontrarian.in</a></p>
   <nav aria-label="Footer">
     <a href="https://c2pa.creds.im/" target="_blank" rel="noopener">verify</a>
     <a href="https://c2pa.creds.im/docs/" target="_blank" rel="noopener">docs</a>
