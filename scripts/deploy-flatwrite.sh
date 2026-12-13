@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 rm -rf .deploy-stage-flatwrite
 mkdir -p .deploy-stage-flatwrite
 
-cp flatwrite/index.html flatwrite/site.css flatwrite/theme.js .deploy-stage-flatwrite/
+cp flatwrite/index.html flatwrite/site.css flatwrite/theme.js flatwrite/openapi.yaml .deploy-stage-flatwrite/
 cp -R flatwrite/docs flatwrite/dashboard .deploy-stage-flatwrite/
 cp flatwrite/_redirects .deploy-stage-flatwrite/
 

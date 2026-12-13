@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlatWrite API docs — flatwrite.creds.im</title>
-<meta name="description" content="FlatWrite public APIs for agents: render markdown to HTML, AI-assist documents, extract text from files, MCP tools, and metered PDF delivery.">
+<meta name="description" content="FlatWrite public APIs for agents: render markdown to HTML, AI-assist documents, extract text from files, MCP tools, and metered PDF delivery — all on one host, billed to your creds.im wallet.">
 <meta property="og:title" content="FlatWrite API docs">
-<meta property="og:description" content="Render, assist, extract, MCP — the FlatWrite API surface for agents and pipelines.">
+<meta property="og:description" content="Render, assist, extract, MCP, delivery — the FlatWrite API surface for agents and pipelines.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://flatwrite.creds.im/docs/">
 <script>
@@ -45,8 +45,9 @@
   <section class="hero">
     <h1 class="rise rise-1">API docs</h1>
     <p class="hero-sub rise rise-2">
-      The FlatWrite HTTP surface, written for agents. Five services, one auth
-      model, OpenAPI at <a href="https://flatwrite.md/openapi.yaml" target="_blank" rel="noopener">flatwrite.md/openapi.yaml</a>.
+      The FlatWrite HTTP surface, written for agents. One host —
+      <span class="mono">flatwrite.creds.im</span> — one wallet. OpenAPI at
+      <a href="https://flatwrite.creds.im/openapi.yaml" target="_blank" rel="noopener">flatwrite.creds.im/openapi.yaml</a>.
     </p>
   </section>
 
@@ -61,18 +62,28 @@
       </div>
       <div class="section-copy">
         <p>
-          Two credentials, deliberately separated. <strong>X-Api-Key</strong> is a
-          long-lived key for server-to-server calls — it is rejected when an
-          <span class="mono">Origin</span> header is present, so it can never leak
-          through browser-shipped JavaScript. <strong>X-Mcp-Token</strong> is a
-          short-lived HMAC token (60-second TTL) minted per host by
-          <span class="mono">POST /mcp-token</span>; browser clients use it instead.
+          Metered endpoints bill the caller's prepaid <strong>creds.im wallet</strong>.
+          Server-to-server clients send <span class="mono">Authorization: Bearer creds_live_…</span>
+          (the same key also works in <span class="mono">X-Api-Key</span>) — get one at
+          <a href="https://billing.creds.im" target="_blank" rel="noopener">billing.creds.im</a>.
+          A request that would overdraw the wallet fails with
+          <span class="mono">402</span> and an <span class="mono">available_micros</span>
+          balance; an unknown or revoked key fails with <span class="mono">401</span>.
+        </p>
+        <p>
+          Browser clients cannot use long-lived keys. They mint a short-lived
+          <strong>X-Mcp-Token</strong> (60-second TTL, HMAC-signed) from the service's
+          <span class="mono">/v1/*/token</span> endpoint — the request
+          <span class="mono">Origin</span> must be on the trusted-origin allowlist.
+          Token calls are free; they never touch the wallet. The operator
+          <span class="mono">X-Api-Key</span> remains for unmetered
+          server-to-server use and is rejected when an
+          <span class="mono">Origin</span> header is present.
         </p>
         <p>
           Rate limits are per caller IP and reported on every response as
           <span class="mono">X-RateLimit-Limit</span> /
-          <span class="mono">X-RateLimit-Remaining</span>. API keys are provisioned —
-          see <a href="/dashboard/">billing</a> for how access and credits work.
+          <span class="mono">X-RateLimit-Remaining</span>.
         </p>
       </div>
     </div>
@@ -94,15 +105,20 @@
           <table class="doc-table">
             <tr><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr>
             <tr>
-              <td><span class="method post">POST</span> <span class="mono endpoint">render.flatwrite.md/render</span></td>
-              <td class="mono">X-Api-Key / X-Mcp-Token</td>
-              <td>Renders markdown (or a <span class="mono">markdownUrl</span>) into <span class="mono">{ head, body }</span> HTML fragments. CORS-open for browsers via preflight.</td>
+              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/render</span></td>
+              <td class="mono">creds_live_ / X-Mcp-Token</td>
+              <td>Renders markdown (or a <span class="mono">markdownUrl</span>) into <span class="mono">{ head, body }</span> HTML fragments. Metered per call for creds keys; token and operator calls are free.</td>
+            </tr>
+            <tr>
+              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/render/token</span></td>
+              <td class="mono">Origin allowlist</td>
+              <td>Mints a 60s <span class="mono">scope: mcp</span> browser token.</td>
             </tr>
           </table>
 <pre class="code"><span class="c"># render a document to HTML fragments</span>
-curl -X POST https://render.flatwrite.md/render \
+curl -X POST https://flatwrite.creds.im/v1/render \
   -H 'Content-Type: application/json' \
-  -H 'X-Api-Key: $FLATWRITE_API_KEY' \
+  -H 'Authorization: Bearer creds_live_…' \
   -d '{"markdown":"# Hello\n\nWorld","framework":"spectre"}'</pre>
         </div>
 
@@ -111,25 +127,25 @@ curl -X POST https://render.flatwrite.md/render \
           <table class="doc-table">
             <tr><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr>
             <tr>
-              <td><span class="method post">POST</span> <span class="mono endpoint">assist.flatwrite.md/assist</span></td>
-              <td class="mono">X-Api-Key / X-Mcp-Token</td>
-              <td>Morph pipeline (Reflex → Router → Compact → Fast Models). Modes: <span class="mono">rewrite</span>, <span class="mono">shorten</span>, <span class="mono">fix_grammar</span>, <span class="mono">custom</span>. Stateless — nothing persisted.</td>
+              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/assist</span></td>
+              <td class="mono">creds_live_ / X-Mcp-Token</td>
+              <td>Morph pipeline (Reflex → Router → Compact → Fast Models). Modes: <span class="mono">rewrite</span>, <span class="mono">shorten</span>, <span class="mono">fix_grammar</span>, <span class="mono">custom</span>. Stateless — nothing persisted. Metered per token, 1,000-micros minimum.</td>
             </tr>
             <tr>
-              <td><span class="method post">POST</span> <span class="mono endpoint">assist.flatwrite.md/mcp-token</span></td>
+              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/assist/token</span></td>
               <td class="mono">Origin allowlist</td>
               <td>Mints a 60s <span class="mono">scope: assist</span> token for browser clients.</td>
             </tr>
             <tr>
-              <td><span class="method get">GET</span> <span class="mono endpoint">assist.flatwrite.md/health</span></td>
+              <td><span class="method get">GET</span> <span class="mono endpoint">/v1/assist/health</span></td>
               <td class="mono">—</td>
               <td>Service health.</td>
             </tr>
           </table>
 <pre class="code"><span class="c"># AI-rewrite a selection of markdown</span>
-curl -X POST https://assist.flatwrite.md/assist \
+curl -X POST https://flatwrite.creds.im/v1/assist \
   -H 'Content-Type: application/json' \
-  -H 'X-Api-Key: $FLATWRITE_API_KEY' \
+  -H 'Authorization: Bearer creds_live_…' \
   -d '{"markdown":"# Draft\n\nSome text","mode":"shorten"}'</pre>
         </div>
 
@@ -138,19 +154,19 @@ curl -X POST https://assist.flatwrite.md/assist \
           <table class="doc-table">
             <tr><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr>
             <tr>
-              <td><span class="method post">POST</span> <span class="mono endpoint">extract.flatwrite.md/extract</span></td>
-              <td class="mono">X-Api-Key / X-Mcp-Token</td>
+              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/extract</span></td>
+              <td class="mono">creds_live_ / X-Mcp-Token</td>
               <td><span class="mono">multipart/form-data</span> file upload → deterministic Markdown. In-process WASM (AnyDoc + pdf-inspector); no upstream service. PDF, DOCX, PPTX, XLSX, CSV, EPUB.</td>
             </tr>
             <tr>
-              <td><span class="method post">POST</span> <span class="mono endpoint">extract.flatwrite.md/mcp-token</span></td>
+              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/extract/token</span></td>
               <td class="mono">Origin allowlist</td>
               <td>Mints a 60s <span class="mono">scope: mcp</span> token for browser clients.</td>
             </tr>
           </table>
 <pre class="code"><span class="c"># extract a PDF to markdown</span>
-curl -X POST https://extract.flatwrite.md/extract \
-  -H 'X-Api-Key: $FLATWRITE_API_KEY' \
+curl -X POST https://flatwrite.creds.im/v1/extract \
+  -H 'Authorization: Bearer creds_live_…' \
   -F 'file=@document.pdf'</pre>
         </div>
 
@@ -159,40 +175,74 @@ curl -X POST https://extract.flatwrite.md/extract \
           <table class="doc-table">
             <tr><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr>
             <tr>
-              <td><span class="method post">POST</span> <span class="mono endpoint">mcp.flatwrite.md/mcp</span></td>
-              <td class="mono">per-tool</td>
-              <td>Model Context Protocol server exposing FlatWrite tools (<span class="mono">render_markdown</span>, document tools) to MCP clients.</td>
+              <td><span class="method post">POST</span> <span class="mono endpoint">/mcp</span></td>
+              <td class="mono">creds_live_ / X-Mcp-Token</td>
+              <td>Model Context Protocol server (Streamable HTTP) exposing FlatWrite tools — <span class="mono">render_markdown</span>, <span class="mono">assist_document</span>, and the metered PDF project tools — to MCP clients. The caller's key is forwarded upstream, so each call bills the caller's own wallet.</td>
             </tr>
           </table>
         </div>
 
         <div class="doc-block">
-          <h3>Billing — metered PDF delivery</h3>
+          <h3>Projects — metered PDF delivery</h3>
           <table class="doc-table">
             <tr><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr>
             <tr>
-              <td><span class="method get">GET</span> <span class="mono endpoint">billing.flatwrite.md/pricing</span></td>
-              <td class="mono">open</td>
-              <td>Current rate card and currency.</td>
+              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/projects</span></td>
+              <td class="mono">creds_live_</td>
+              <td>Open a delivery project — returns the rate, a non-binding estimate, and the work budget. Free; the wallet is touched only at deliver.</td>
             </tr>
             <tr>
-              <td><span class="method get">GET</span> <span class="mono endpoint">billing.flatwrite.md/checkout/packs</span></td>
-              <td class="mono">open</td>
-              <td>Prepaid credit-pack catalogue.</td>
+              <td><span class="method get">GET</span> <span class="mono endpoint">/v1/projects/{id}</span></td>
+              <td class="mono">creds_live_</td>
+              <td>Project status; <span class="mono">?include=markdown</span> returns the document for the owner.</td>
             </tr>
             <tr>
-              <td><span class="method post">POST</span> <span class="mono endpoint">billing.flatwrite.md/projects/:id/*</span></td>
-              <td class="mono">X-Api-Key</td>
-              <td>Project lifecycle: <span class="mono">estimate</span>, <span class="mono">passes</span>, <span class="mono">budget</span>, <span class="mono">deliver</span> (x402-gated), <span class="mono">abandon</span>.</td>
+              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/projects/{id}/passes · /budget · /estimate</span></td>
+              <td class="mono">creds_live_</td>
+              <td>Record work passes (<span class="mono">billed:false</span> always), raise the budget, or price a document without opening a project.</td>
             </tr>
             <tr>
-              <td><span class="method get">GET</span> <span class="mono endpoint">billing.flatwrite.md/customers/:id/credits</span></td>
-              <td class="mono">X-Api-Key</td>
-              <td>Prepaid balance and ledger history.</td>
+              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/projects/{id}/deliver</span></td>
+              <td class="mono">creds_live_</td>
+              <td><strong>The one billable event.</strong> Stores the rendered PDF and settles the wallet in a single authorize→commit; idempotent on retry. Returns a signed, expiring download URL.</td>
+            </tr>
+            <tr>
+              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/projects/{id}/abandon</span> · <span class="method get">GET</span> <span class="mono endpoint">…/document.pdf</span></td>
+              <td class="mono">creds_live_ / signed URL</td>
+              <td>Abandon releases holds and bills nothing; document.pdf serves the artifact by key or by the expiring token baked into the delivery URL.</td>
             </tr>
           </table>
-          <p class="mono-note">deliver returns 402 + PAYMENT-REQUIRED header when payment is due; settle via x402 (Base) or a funded credit balance.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Errors">
+    <div class="section-inner">
+      <div class="instrument-head">
+        <svg class="inst-num" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.75"/>
+          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">3</text>
+        </svg>
+        <h2>Errors</h2>
+      </div>
+      <div class="section-copy">
+        <table class="doc-table" style="max-width:44rem">
+          <tr><th>Status</th><th>Code</th><th>Meaning</th></tr>
+          <tr><td class="mono">400</td><td class="mono">INVALID_INPUT · BAD_REQUEST</td><td>Malformed body, missing fields, or a value outside the documented range.</td></tr>
+          <tr><td class="mono">401</td><td class="mono">UNAUTHORIZED</td><td>Missing, unknown, or revoked creds.im key — or an invalid/expired X-Mcp-Token.</td></tr>
+          <tr><td class="mono">402</td><td class="mono">INSUFFICIENT_CREDITS</td><td>The wallet (or the project budget) cannot cover the charge. <span class="mono">available_micros</span> carries the remaining balance; top up at billing.creds.im.</td></tr>
+          <tr><td class="mono">403</td><td class="mono">FORBIDDEN · ORIGIN_NOT_ALLOWED</td><td>Key not authorized for the operation, or the token-mint Origin is not allowlisted.</td></tr>
+          <tr><td class="mono">404</td><td class="mono">NOT_FOUND</td><td>No such project or document.</td></tr>
+          <tr><td class="mono">409</td><td class="mono">PROJECT_OWNERSHIP_CONFLICT · ILLEGAL_TRANSITION</td><td>The project belongs to another account, or the requested transition is not legal from its state.</td></tr>
+          <tr><td class="mono">410</td><td class="mono">PROJECT_EXPIRED · ENDPOINT_RETIRED</td><td>Project past its TTL, or a retired endpoint kept only to answer machine-readably.</td></tr>
+          <tr><td class="mono">413 / 415</td><td class="mono">PAYLOAD_TOO_LARGE · UNSUPPORTED_*</td><td>Body over the cap, or a media/file type the service does not accept.</td></tr>
+          <tr><td class="mono">422</td><td class="mono">NEEDS_OCR · ENCRYPTED</td><td>Extract-only: scanned PDF needs OCR, or the file is encrypted.</td></tr>
+          <tr><td class="mono">429</td><td class="mono">RATE_LIMIT</td><td>Per-IP rate limit hit; <span class="mono">Retry-After</span> says when to retry.</td></tr>
+          <tr><td class="mono">500–502</td><td class="mono">RENDER_FAILED · ASSIST_FAILED · CONVERT_FAILED · UPSTREAM_*</td><td>Upstream or conversion failure; most are retryable.</td></tr>
+          <tr><td class="mono">503</td><td class="mono">BILLING_UNAVAILABLE · NOT_CONFIGURED</td><td>The billing service could not be reached — the request fails closed and nothing is charged.</td></tr>
+        </table>
+        <p class="mono-note" style="margin-top:1rem">Every error body carries <span class="mono">{ error, code }</span> (assist wraps it as <span class="mono">{ ok:false, error:{ code, message, retryable } }</span>); 402s add <span class="mono">available_micros</span>. The full enum lives in openapi.yaml.</p>
       </div>
     </div>
   </section>
@@ -202,18 +252,21 @@ curl -X POST https://extract.flatwrite.md/extract \
       <div class="instrument-head">
         <svg class="inst-num" viewBox="0 0 32 32" aria-hidden="true">
           <circle cx="16" cy="16" r="14.75"/>
-          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">3</text>
+          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">4</text>
         </svg>
         <h2>Billing model</h2>
       </div>
       <div class="section-copy">
         <p>
           Humans use <a href="https://flatwrite.md/" target="_blank" rel="noopener">flatwrite.md</a>
-          free. Agentic use is metered: documents are priced by complexity
-          (pages, structure, media) and paid from a prepaid credit balance —
-          bought as Stripe credit packs, settled per-document over x402 on Base,
-          or billed to a Metronome account for account holders. See
-          <a href="/dashboard/">the pricing page</a> for the current scheme.
+          free. Agentic use is metered against one shared prepaid wallet:
+          every creds.im service draws from the same balance, and every
+          account gets <strong>$1.00 of free credit every month</strong>.
+          Metered calls reserve before work and settle after — a failed call
+          releases its hold and costs nothing. See
+          <a href="/dashboard/">the pricing page</a> for the rate card and
+          <a href="https://billing.creds.im" target="_blank" rel="noopener">billing.creds.im</a>
+          to create an account, top up, and manage keys.
         </p>
       </div>
     </div>
@@ -225,7 +278,7 @@ curl -X POST https://extract.flatwrite.md/extract \
     <span class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in/" target="_blank" rel="noopener">thecontrarian.in</a></span>
     <nav>
       <a href="/">home</a>
-      <a href="/dashboard/">billing</a>
+      <a href="/dashboard/">pricing</a>
       <a href="https://flatwrite.md/" target="_blank" rel="noopener">app</a>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">dark</button>
     </nav>
