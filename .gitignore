@@ -1,3 +1,4 @@
 .deploy-stage/
 node_modules/
 .DS_Store
+.deploy-stage-flatwrite/
