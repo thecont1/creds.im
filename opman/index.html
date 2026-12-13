@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>opman — creds.im operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,850;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: oklch(0.977 0.002 250);
+    --canvas-raised: oklch(0.995 0.001 250);
+    --ink: oklch(0.21 0.015 260);
+    --ink-soft: oklch(0.42 0.015 260);
+    --ink-faint: oklch(0.55 0.012 260);
+    --rule: oklch(0.21 0.015 260 / 0.14);
+    --rule-strong: oklch(0.21 0.015 260 / 0.32);
+    --live: oklch(0.62 0.15 155);
+    --live-ink: oklch(0.42 0.11 155);
+    --warn: oklch(0.6 0.15 60);
+    --warn-ink: oklch(0.48 0.13 55);
+    --bad: oklch(0.55 0.18 25);
+    --bad-ink: oklch(0.46 0.16 25);
+    --accent: oklch(0.45 0.16 255);
+    --focus-ring: oklch(0.55 0.15 255);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --canvas: oklch(0.17 0.012 260);
+      --canvas-raised: oklch(0.21 0.013 260);
+      --ink: oklch(0.93 0.005 250);
+      --ink-soft: oklch(0.78 0.008 250);
+      --ink-faint: oklch(0.65 0.01 250);
+      --rule: oklch(0.93 0.005 250 / 0.16);
+      --rule-strong: oklch(0.93 0.005 250 / 0.38);
+      --live: oklch(0.72 0.15 155);
+      --live-ink: oklch(0.78 0.13 155);
+      --warn: oklch(0.75 0.14 65);
+      --warn-ink: oklch(0.8 0.12 65);
+      --bad: oklch(0.72 0.15 30);
+      --bad-ink: oklch(0.78 0.13 30);
+      --accent: oklch(0.75 0.12 250);
+      --focus-ring: oklch(0.7 0.13 250);
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+  .topbar {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 1.1rem clamp(1.25rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--rule);
+  }
+  .wordmark {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-weight: 500; font-size: 0.95rem; text-decoration: none;
+  }
+  .wordmark em { font-style: normal; color: var(--ink-faint); }
+  .topnav { display: flex; gap: 1.25rem; font-size: 0.8rem; align-items: baseline; }
+  .updated { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.75rem; color: var(--ink-faint); }
+
+  .head {
+    padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 3rem) 1rem;
+    display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+  }
+  .head h1 {
+    font-family: 'Archivo', sans-serif; font-weight: 850;
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem); letter-spacing: -0.02em; line-height: 1;
+  }
+  .head .sub { color: var(--ink-soft); font-size: 0.95rem; }
+  .live-badge {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.72rem;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--live-ink);
+    display: inline-flex; align-items: center; gap: 0.45rem;
+  }
+  .live-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .live-dot { animation: live-pulse 2.4s ease-out infinite; }
+    @keyframes live-pulse {
+      0% { box-shadow: 0 0 0 0 oklch(0.62 0.15 155 / 0.5); }
+      70% { box-shadow: 0 0 0 0.55rem oklch(0.62 0.15 155 / 0); }
+      100% { box-shadow: 0 0 0 0 oklch(0.62 0.15 155 / 0); }
+    }
+  }
+
+  main { padding: 0 clamp(1.25rem, 4vw, 3rem) 4rem; max-width: 1400px; }
+
+  /* ---------- stat cards ---------- */
+  .cards {
+    display: grid; gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    margin: 1.25rem 0 2rem;
+  }
+  .card {
+    background: var(--canvas-raised); border: 1px solid var(--rule);
+    border-radius: 4px; padding: 0.85rem 1rem 0.75rem;
+  }
+  .card .label {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.68rem;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint);
+    margin-bottom: 0.3rem;
+  }
+  .card .value {
+    font-family: 'Archivo', sans-serif; font-weight: 800;
+    font-size: 1.55rem; letter-spacing: -0.02em; line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .card .hint { font-size: 0.75rem; color: var(--ink-faint); margin-top: 0.25rem; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .card .value.bad { color: var(--bad-ink); }
+  .card .value.warn { color: var(--warn-ink); }
+  .card .value.ok { color: var(--live-ink); }
+
+  /* ---------- sections ---------- */
+  .section { margin-top: 2.5rem; }
+  .section-head { display: flex; align-items: baseline; gap: 0.9rem; margin-bottom: 0.4rem; flex-wrap: wrap; }
+  .section-num {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.72rem;
+    color: var(--ink-faint); letter-spacing: 0.1em;
+  }
+  h2 {
+    font-family: 'Archivo', sans-serif; font-weight: 800;
+    font-size: clamp(1.25rem, 2.6vw, 1.7rem); letter-spacing: -0.015em;
+  }
+  .section-note { font-size: 0.8rem; color: var(--ink-faint); }
+  .grid-2 { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 1rem; margin-top: 1rem; }
+  .grid-2.even { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  @media (max-width: 900px) { .grid-2, .grid-2.even { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--canvas-raised); border: 1px solid var(--rule);
+    border-radius: 4px; padding: 1rem 1.1rem;
+  }
+  .panel h3 {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 500;
+    font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-faint); margin-bottom: 0.7rem;
+  }
+  .panel .empty { color: var(--ink-faint); font-size: 0.85rem; padding: 1rem 0; text-align: center; }
+  .err-note { color: var(--bad-ink); font-size: 0.78rem; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 500;
+    font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-faint); text-align: left;
+    padding: 0.3rem 0.5rem 0.3rem 0; border-bottom: 1px solid var(--rule);
+  }
+  td { padding: 0.38rem 0.5rem 0.38rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll-x { overflow-x: auto; }
+
+  .chip {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.68rem;
+    padding: 0.1rem 0.45rem; border-radius: 2px; white-space: nowrap;
+    background: var(--rule); color: var(--ink-soft);
+  }
+  .chip.succeeded { color: var(--live-ink); background: oklch(0.62 0.15 155 / 0.13); }
+  .chip.failed { color: var(--bad-ink); background: oklch(0.55 0.18 25 / 0.13); }
+  .chip.queued, .chip.awaiting_upload, .chip.processing { color: var(--accent); background: oklch(0.55 0.15 255 / 0.12); }
+
+  /* ---------- charts ---------- */
+  .chart { width: 100%; height: auto; display: block; }
+  .chart .grid-line { stroke: var(--rule); stroke-width: 1; }
+  .chart .bar { fill: var(--accent); }
+  .chart .bar.dim { fill: var(--ink-faint); opacity: 0.45; }
+  .chart .line { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+  .chart .line.err { stroke: var(--bad); stroke-width: 1.4; }
+  .chart text { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 9px; fill: var(--ink-faint); }
+  .legend { display: flex; gap: 1rem; font-size: 0.75rem; color: var(--ink-soft); margin-top: 0.5rem; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .legend i { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 1px; margin-right: 0.35rem; vertical-align: -1px; }
+
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; font-size: 0.85rem; }
+  .kv dt { color: var(--ink-faint); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.75rem; }
+  .kv dd { font-variant-numeric: tabular-nums; }
+
+  footer {
+    border-top: 1px solid var(--rule); padding: 1.5rem clamp(1.25rem, 4vw, 3rem);
+    font-size: 0.78rem; color: var(--ink-faint);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  footer a { color: var(--ink-soft); text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="wordmark" href="/">creds.im<em> / opman</em></a>
+  <nav class="topnav">
+    <span class="updated" id="updated">—</span>
+    <a href="/">← creds.im</a>
+  </nav>
+</header>
+
+<div class="head">
+  <h1>ops deck</h1>
+  <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>live · 60s</span>
+  <span class="sub">c2pa-verify instrument telemetry — pipeline, traffic, queues, storage, platform</span>
+</div>
+
+<main>
+  <section class="cards" id="cards" aria-label="headline stats">
+    <div class="card"><div class="label">requests · 24h</div><div class="value" id="c-req">—</div><div class="hint" id="c-req-h">worker invocations</div></div>
+    <div class="card"><div class="label">worker errors · 24h</div><div class="value" id="c-err">—</div><div class="hint" id="c-err-h">exceptions</div></div>
+    <div class="card"><div class="label">jobs in flight</div><div class="value" id="c-flight">—</div><div class="hint" id="c-flight-h">queued + processing</div></div>
+    <div class="card"><div class="label">jobs · 24h</div><div class="value" id="c-jobs">—</div><div class="hint" id="c-jobs-h">created</div></div>
+    <div class="card"><div class="label">failed · 24h</div><div class="value" id="c-fail">—</div><div class="hint" id="c-fail-h">job failures</div></div>
+    <div class="card"><div class="label">R2 stored</div><div class="value" id="c-r2">—</div><div class="hint" id="c-r2-h">of 10 GiB free</div></div>
+    <div class="card"><div class="label">keys active</div><div class="value" id="c-keys">—</div><div class="hint" id="c-keys-h">non-revoked</div></div>
+    <div class="card"><div class="label">verifies · <span id="c-month"></span></div><div class="value" id="c-use">—</div><div class="hint" id="c-use-h">this month</div></div>
+  </section>
+
+  <!-- ============ PIPELINE ============ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <h2>verification pipeline</h2>
+      <span class="section-note">async jobs — D1 <span class="mono">c2pa-verify-api</span></span>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>jobs by status</h3>
+        <div id="job-status"><div class="empty">loading…</div></div>
+      </div>
+      <div class="panel">
+        <h3>succeeded per day · 14d</h3>
+        <div id="job-daily"><div class="empty">loading…</div></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>completed jobs</span></div>
+      </div>
+    </div>
+    <div class="grid-2 even" style="margin-top:1rem">
+      <div class="panel">
+        <h3>recent jobs</h3>
+        <div class="scroll-x"><table id="recent-jobs"><thead><tr>
+          <th>job</th><th>key</th><th>tier</th><th class="num">size</th><th>status</th><th>created</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="panel">
+        <h3>recent failures · 30d</h3>
+        <div class="scroll-x"><table id="fail-jobs"><thead><tr>
+          <th>job</th><th>key</th><th>error</th><th>created</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRAFFIC ============ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <h2>api traffic</h2>
+      <span class="section-note">worker <span class="mono">c2pa-verify-api</span> · GraphQL analytics</span>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>requests + exceptions · 48h</h3>
+        <div id="traffic-chart"><div class="empty">loading…</div></div>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>requests / h</span>
+          <span><i style="background:var(--bad)"></i>exceptions / h</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>http status · 24h</h3>
+        <div id="status-table"><div class="empty">loading…</div></div>
+        <h3 style="margin-top:1rem">worst-hour latency</h3>
+        <dl class="kv" id="latency-kv"><div class="empty">—</div></dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUEUES ============ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <h2>queues</h2>
+      <span class="section-note">backlog + consumer concurrency · 24h</span>
+    </div>
+    <div class="grid-2 even">
+      <div class="panel"><h3>backlog · messages</h3><div id="queue-backlog"><div class="empty">loading…</div></div></div>
+      <div class="panel"><h3>consumers</h3><div id="queue-consumers"><div class="empty">loading…</div></div></div>
+    </div>
+  </section>
+
+  <!-- ============ STORAGE ============ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <h2>object storage</h2>
+      <span class="section-note">R2 buckets · lifecycle rules enforce retention</span>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>buckets — latest sample</h3>
+        <div class="scroll-x"><table id="r2-table"><thead><tr>
+          <th>bucket</th><th class="num">payload</th><th class="num">objects</th><th class="num">pending MPU</th>
+        </tr></thead><tbody></tbody></table></div>
+        <div id="r2-total" style="margin-top:0.6rem"></div>
+      </div>
+      <div class="panel">
+        <h3>account payload · 14d</h3>
+        <div id="r2-chart"><div class="empty">loading…</div></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>total payload bytes / day</span></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:1rem">
+      <h3>r2 operations · 24h</h3>
+      <div class="scroll-x"><table id="r2ops-table"><thead><tr>
+        <th>bucket</th><th>action</th><th class="num">requests</th><th class="num">response bytes</th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ============ PLATFORM ============ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <h2>platform load</h2>
+      <span class="section-note">D1 + Durable Objects · 24h</span>
+    </div>
+    <div class="grid-2 even">
+      <div class="panel"><h3>d1 databases</h3><div id="d1-table"><div class="empty">loading…</div></div></div>
+      <div class="panel"><h3>durable objects</h3><div id="do-table"><div class="empty">loading…</div></div></div>
+    </div>
+  </section>
+
+  <!-- ============ KEYS / USAGE ============ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">06</span>
+      <h2>keys &amp; usage</h2>
+      <span class="section-note">this month: <span class="mono" id="usage-month">—</span></span>
+    </div>
+    <div class="grid-2 even">
+      <div class="panel"><h3>keys by tier</h3><div id="keys-table"><div class="empty">loading…</div></div></div>
+      <div class="panel"><h3>top keys by verifies</h3><div class="scroll-x"><table id="top-keys"><thead><tr>
+        <th>key</th><th>tier</th><th class="num">verifies</th><th class="num">bytes</th>
+      </tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  opman · creds.im operations deck · data: D1 <span class="mono">c2pa-verify-api</span> + Cloudflare GraphQL analytics ·
+  refreshes every 60s · <a href="/">creds.im</a>
+</footer>
+
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const nf = new Intl.NumberFormat('en-US');
+const fmtInt = (n) => (n == null ? '—' : nf.format(Math.round(n)));
+const fmtBytes = (n) => {
+  if (n == null) return '—';
+  const u = ['B','KiB','MiB','GiB','TiB']; let v = n, i = 0;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${u[i]}`;
+};
+const fmtMs = (us) => us == null ? '—' : us >= 1e6 ? `${(us/1e6).toFixed(2)}s` : us >= 1e3 ? `${(us/1e3).toFixed(1)}ms` : `${Math.round(us)}µs`;
+const fmtSec = (s) => s == null ? '—' : s >= 60 ? `${Math.floor(s/60)}m ${Math.round(s%60)}s` : `${s.toFixed(1)}s`;
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const short = (s, n=10) => s ? `${String(s).slice(0, n)}…` : '—';
+const ago = (iso) => {
+  const s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
+  if (s < 60) return `${Math.floor(s)}s ago`;
+  if (s < 3600) return `${Math.floor(s/60)}m ago`;
+  return `${Math.floor(s/3600)}h ago`;
+};
+
+function setEmpty(id, msg = 'no data') { $(id).innerHTML = `<div class="empty">${esc(msg)}</div>`; }
+function errNote(id, msg) { $(id).innerHTML = `<div class="err-note">${esc(msg)}</div>`; }
+
+function chip(status) {
+  return `<span class="chip ${esc(status)}">${esc(status)}</span>`;
+}
+
+function hbarChart(el, points, { h = 120, pad = 4 } = {}) {
+  // points: [{label, v1, v2?}] — grouped bars, v1 accent, v2 bad
+  const W = 600, H = h, n = points.length;
+  if (!n) return setEmpty(el.id, 'no data in window');
+  const max = Math.max(1, ...points.map(p => Math.max(p.v1 || 0, p.v2 || 0)));
+  const bw = W / n;
+  let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+  for (let i = 0; i < n; i++) {
+    const p = points[i];
+    const x = i * bw + bw * 0.15;
+    const w = bw * 0.7;
+    const h1 = ((p.v1 || 0) / max) * (H - pad * 2);
+    const h2 = ((p.v2 || 0) / max) * (H - pad * 2);
+    svg += `<rect class="bar" x="${x.toFixed(1)}" y="${(H - pad - h1).toFixed(1)}" width="${(w/2 - 1).toFixed(1)}" height="${Math.max(h1, 0.5).toFixed(1)}"/>`;
+    if (p.v2) svg += `<rect class="bar dim" x="${(x + w/2 + 1).toFixed(1)}" y="${(H - pad - h2).toFixed(1)}" width="${(w/2 - 1).toFixed(1)}" height="${Math.max(h2, 0.5).toFixed(1)}"/>`;
+    if (i % Math.ceil(n / 8) === 0 || i === n - 1) {
+      svg += `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 0}" text-anchor="middle">${esc(p.label ?? '')}</text>`;
+    }
+  }
+  svg += '</svg>';
+  el.innerHTML = svg;
+}
+
+function lineChart(el, points, { h = 120 } = {}) {
+  // points: [{x: label, y}] normalized 0..1 by caller? — we scale here
+  const W = 600, H = h, pad = 6;
+  const vals = points.map(p => p.y).filter(v => v != null);
+  if (!vals.length) return setEmpty(el.id, 'no data in window');
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const span = max - min || 1;
+  const n = points.length;
+  const px = (i) => (n === 1 ? W / 2 : (i / (n - 1)) * W);
+  const py = (v) => H - pad - ((v - min) / span) * (H - pad * 2);
+  let d = '';
+  points.forEach((p, i) => { if (p.y != null) d += `${i ? 'L' : 'M'}${px(i).toFixed(1)},${py(p.y).toFixed(1)} `; });
+  let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+  svg += `<line class="grid-line" x1="0" y1="${H/2}" x2="${W}" y2="${H/2}"/>`;
+  svg += `<path class="line" d="${d}"/>`;
+  points.forEach((p, i) => {
+    if (i % Math.ceil(n / 8) === 0 || i === n - 1)
+      svg += `<text x="${px(i).toFixed(1)}" y="${H - 1}" text-anchor="middle">${esc(p.x ?? '')}</text>`;
+  });
+  svg += `<text x="4" y="12" style="fill:var(--ink-faint)">${fmtNum(Math.round(max))}</text>`;
+  svg += `<text x="4" y="${H - 8}" style="fill:var(--ink-faint)">${fmtNum(Math.round(min))}</text>`;
+  svg += '</svg>';
+  el.innerHTML = svg;
+}
+
+// ---------------- renderers ----------------
+
+function renderCards(o, a) {
+  const st = o?.jobs?.by_status ?? {};
+  $('c-flight').textContent = fmtInt(o?.jobs?.in_flight ?? 0);
+  $('c-jobs').textContent = fmtInt(o?.jobs?.created_24h ?? 0);
+  $('c-jobs-h').textContent = `7d: ${fmtInt(o?.jobs?.created_7d)} · avg ${fmtSec(o?.jobs?.avg_processing_sec_7d)}`;
+  const fails = o?.jobs?.failed_24h ?? 0;
+  const fEl = $('c-fail');
+  fEl.textContent = fmtInt(fails);
+  fEl.className = 'value' + (fails > 0 ? ' bad' : '');
+  $('c-fail-h').textContent = 'job failures';
+
+  // worker traffic from analytics (optional)
+  const t = a?.sections?.traffic;
+  if (t?.ok) {
+    const tot = t.data.totals;
+    $('c-req').textContent = fmtInt(tot.requests);
+    const errs = tot.errors ?? 0;
+    const eEl = $('c-err');
+    eEl.textContent = fmtInt(errs);
+    eEl.className = 'value' + (errs > 0 ? ' warn' : ' ok');
+    $('c-err-h').textContent = `48h window · ${fmtInt(t.data.series?.length)} hourly buckets`;
+  } else {
+    $('c-req').textContent = '—';
+    $('c-err').textContent = '—';
+    $('c-err-h').textContent = 'analytics unavailable';
+  }
+
+  // R2 total
+  const r2 = a?.sections?.r2storage;
+  if (r2?.ok) {
+    const total = (r2.data.buckets ?? []).reduce((s, b) => s + (b.payloadSize ?? 0), 0);
+    const el = $('c-r2');
+    el.textContent = fmtBytes(total);
+    el.className = 'value' + (total > 8 * 1024 ** 3 ? ' warn' : '');
+    $('c-r2-h').textContent = `of 10 GiB free · ${(total / 1024 ** 3).toFixed(2)} GiB`;
+  }
+
+  const active = (o?.keys?.groups ?? []).reduce((s, g) => s + (g.active ?? 0), 0);
+  $('c-keys').textContent = fmtInt(active);
+  $('c-keys-h').textContent = `${fmtInt(o?.keys?.total)} total keys`;
+
+  $('c-use').textContent = fmtInt(o?.usage?.verifies ?? 0);
+  $('c-month').textContent = o?.month ?? '';
+  $('c-use-h').textContent = `${fmtBytes(o?.usage?.bytes)} · ${fmtInt(o?.usage?.quota_receipts)} receipts`;
+}
+
+function renderPipeline(o, j) {
+  // status chips
+  const st = o?.jobs?.by_status ?? {};
+  const order = ['queued', 'awaiting_upload', 'processing', 'succeeded', 'failed'];
+  const total = order.reduce((s, k) => s + (st[k] ?? 0), 0);
+  $('job-status').innerHTML = total
+    ? `<table><tbody>${order.filter(k => st[k]).map(k =>
+        `<tr><td>${chip(k)}</td><td class="num">${fmtInt(st[k])}</td>
+         <td class="num" style="color:var(--ink-faint)">${((st[k]/total)*100).toFixed(1)}%</td></tr>`).join('')}
+        <tr><td style="color:var(--ink-faint)">all time</td><td class="num">${fmtInt(total)}</td><td></td></tr>
+      </tbody></table>`
+    : '<div class="empty">no jobs yet</div>';
+
+  // daily succeeded bars
+  const days = j?.daily_succeeded ?? [];
+  hbarChart($('job-daily'), days.map(d => ({
+    label: (d.day ?? '').slice(5), v1: d.count, v2: 0,
+  })));
+
+  // recent jobs
+  const jobs = j?.recent_jobs ?? [];
+  $('recent-jobs').querySelector('tbody').innerHTML = jobs.length
+    ? jobs.map(r => `<tr>
+        <td class="mono" title="${esc(r.job_id)}">${esc(short(r.job_id, 14))}</td>
+        <td class="mono" title="${esc(r.key_prefix)}">${esc(short(r.key_prefix, 18))}</td>
+        <td>${esc(r.tier ?? '—')}</td>
+        <td class="num">${fmtBytes(r.size_bytes)}</td>
+        <td>${chip(r.status)}</td>
+        <td class="mono" style="font-size:0.75rem;color:var(--ink-faint)">${esc((r.created_at ?? '').slice(5, 16).replace('T',' '))}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="empty">no jobs</td></tr>';
+
+  // failures
+  const fails = j?.recent_failures ?? [];
+  $('fail-jobs').querySelector('tbody').innerHTML = fails.length
+    ? fails.map(r => `<tr>
+        <td class="mono" title="${esc(r.job_id)}">${esc(short(r.job_id, 14))}</td>
+        <td class="mono" title="${esc(r.key_prefix)}">${esc(short(r.key_prefix, 16))}</td>
+        <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.error)}">${esc(r.error ?? '—')}</td>
+        <td class="mono" style="font-size:0.75rem;color:var(--ink-faint)">${esc((r.created_at ?? '').slice(5, 16).replace('T',' '))}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="4" class="empty">no failures in 30d</td></tr>';
+}
+
+function renderAnalytics(a) {
+  const s = a?.sections ?? {};
+  const sec = (name) => s[name]?.ok ? s[name].data : null;
+  const secErr = (name) => s[name] && !s[name].ok ? s[name].error : null;
+
+  // traffic
+  const t = sec('traffic');
+  if (t) {
+    const series = (t.series ?? []).map(p => ({
+      x: (p.hour ?? '').slice(11, 16), y: p.requests, v2: p.errors,
+    }));
+    hbarChart($('traffic-chart'), series.map(p => ({
+      label: p.x, v1: p.y, v2: p.v2,
+    })));
+  } else errNote('traffic-chart', secErr('traffic') ?? 'no data');
+
+  const st = sec('status');
+  if (st) {
+    const rows = Object.entries(st.by_status ?? {}).sort((a, b) => b[1].requests - a[1].requests);
+    $('status-table').innerHTML = rows.length
+      ? `<table><tbody>${rows.map(([code, v]) => `<tr>
+          <td class="mono">${esc(code)}</td><td class="num">${fmtInt(v.requests)}</td>
+          <td class="num" style="color:${(code.startsWith('5') || +code === 0) ? 'var(--bad-ink)' : 'var(--ink-faint)'}">${fmtInt(v.errors)} err</td></tr>`).join('')}
+        </tbody></table>`
+      : '<div class="empty">no requests in 24h</div>';
+  } else errNote('status-table', secErr('status') ?? 'no data');
+
+  const tq = t?.quantiles_worst_hour;
+  $('latency-kv').innerHTML = tq ? `
+    <dt>cpu p50 (worst h)</dt><dd>${fmtMs(tq.cpuP50)}</dd>
+    <dt>cpu p95</dt><dd>${fmtMs(tq.cpuP95)}</dd>
+    <dt>cpu p99</dt><dd>${fmtMs(tq.cpuP99)}</dd>
+    <dt>duration p95</dt><dd>${fmtMs(tq.durP95)}</dd>
+    <dt>duration p99</dt><dd>${fmtMs(tq.durP99)}</dd>` : '<div class="empty">—</div>';
+
+  // queues
+  const bk = sec('backlog');
+  if (bk) {
+    const byQ = {};
+    for (const p of bk.queues ?? []) {
+      const slot = (byQ[p.queue] ??= []);
+      slot.push({ x: (p.hour ?? '').slice(11, 16), y: p.messages });
+    }
+    const names = Object.keys(byQ);
+    $('queue-backlog').innerHTML = names.length
+      ? names.map(q => {
+          const pts = byQ[q];
+          const latest = pts[pts.length - 1]?.y ?? 0;
+          // inline sparkline
+          const max = Math.max(1, ...pts.map(p => p.y));
+          const W = 300, H = 40;
+          const d = pts.map((p, i) => `${i ? 'L' : 'M'}${(i/(pts.length-1||1)*W).toFixed(1)},${(H - (p.y/max)*(H-4) - 2).toFixed(1)}`).join(' ');
+          return `<div style="margin-bottom:0.9rem">
+            <div class="mono" style="font-size:0.72rem;color:var(--ink-faint)">${esc(q)} · now ${fmtInt(latest)} msg</div>
+            <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:42px"><path class="line" d="${d}"/></svg>
+          </div>`;
+        }).join('')
+      : '<div class="empty">no backlog samples</div>';
+  } else errNote('queue-backlog', secErr('backlog') ?? 'no data');
+
+  const cq = sec('consumers');
+  if (cq) {
+    $('queue-consumers').innerHTML = (cq.queues ?? []).length
+      ? `<table><tbody>${cq.queues.map(q => `<tr>
+          <td class="mono">${esc(q.queue)}</td>
+          <td class="num">${(q.avg_concurrency ?? 0).toFixed(1)}</td>
+          <td style="color:var(--ink-faint);font-size:0.75rem">avg concurrent consumers</td></tr>`).join('')}
+        </tbody></table>`
+      : '<div class="empty">no consumer metrics</div>';
+  } else errNote('queue-consumers', secErr('consumers') ?? 'no data');
+
+  // r2 storage
+  const r2 = sec('r2storage');
+  if (r2) {
+    const buckets = r2.buckets ?? [];
+    $('r2-table').querySelector('tbody').innerHTML = buckets.length
+      ? buckets.map(b => `<tr>
+          <td class="mono">${esc(b.bucket)}</td>
+          <td class="num">${fmtBytes(b.payloadSize)}</td>
+          <td class="num">${fmtInt(b.objectCount)}</td>
+          <td class="num" style="color:${(b.uploadCount ?? 0) > 0 ? 'var(--warn-ink)' : 'var(--ink-faint)'}">${fmtInt(b.uploadCount)}</td>
+        </tr>`).join('')
+      : '<tr><td colspan="4" class="empty">no buckets reporting</td></tr>';
+    const total = buckets.reduce((s, b) => s + (b.payloadSize ?? 0), 0);
+    const pct = (total / (10 * 1024 ** 3) * 100).toFixed(1);
+    $('r2-total').innerHTML = `<div class="mono" style="font-size:0.78rem;color:var(--ink-soft)">account total ${fmtBytes(total)} · ${pct}% of 10 GiB free tier</div>`;
+
+    // daily total payload
+    const byDay = {};
+    for (const p of r2.series ?? []) byDay[p.date] = (byDay[p.date] ?? 0) + (p.payloadSize ?? 0);
+    const days = Object.entries(byDay).sort().map(([d, v]) => ({ label: d.slice(5), y: v }));
+    // reuse lineChart with byte values — it scales automatically
+    lineChart($('r2-chart'), days.map(p => ({ x: p.label, y: p.y })));
+  } else {
+    $('r2-table').querySelector('tbody').innerHTML = '<tr><td colspan="4" class="empty">—</td></tr>';
+    errNote('r2-chart', secErr('r2storage') ?? 'no data');
+  }
+
+  const ro = sec('r2ops');
+  if (ro) {
+    const ops = (ro.ops ?? []).sort((a, b) => b.requests - a.requests).slice(0, 15);
+    $('r2ops-table').querySelector('tbody').innerHTML = ops.length
+      ? ops.map(o => `<tr>
+          <td class="mono">${esc(o.bucket)}</td><td class="mono" style="font-size:0.78rem">${esc(o.action)}</td>
+          <td class="num">${fmtInt(o.requests)}</td><td class="num">${fmtBytes(o.responseBytes)}</td></tr>`).join('')
+      : '<tr><td colspan="4" class="empty">no r2 operations in 24h</td></tr>';
+  }
+
+  // d1
+  const d1 = sec('d1load');
+  if (d1) {
+    const dbs = d1.databases ?? [];
+    $('d1-table').innerHTML = dbs.length
+      ? `<table><tbody>${dbs.map(d => `<tr>
+          <td class="mono">${esc(d.database)}</td>
+          <td class="num">${fmtInt(d.readQueries + d.writeQueries)}</td>
+          <td class="num" style="color:var(--ink-faint)">${fmtInt(d.rowsRead)}r/${fmtInt(d.rowsWritten)}w</td>
+          <td class="num" style="color:var(--ink-faint)">${d.avg_query_batch_ms != null ? d.avg_query_batch_ms.toFixed(1)+'ms' : '—'}</td></tr>`).join('')}
+        <tr><td style="color:var(--ink-faint);font-size:0.75rem" colspan="4">queries 24h · rows r/w · avg batch ms</td></tr>
+        </tbody></table>`
+      : '<div class="empty">no d1 activity in 24h</div>';
+  } else errNote('d1-table', secErr('d1load') ?? 'no data');
+
+  // DO
+  const dor = sec('doload');
+  if (dor) {
+    const objs = dor.objects ?? [];
+    $('do-table').innerHTML = objs.length
+      ? `<table><tbody>${objs.map(d => `<tr>
+          <td class="mono">${esc(d.object)}</td>
+          <td class="num">${fmtInt(d.requests)}</td>
+          <td class="num" style="color:${(d.errors ?? 0) > 0 ? 'var(--bad-ink)' : 'var(--ink-faint)'}">${fmtInt(d.errors)}</td>
+          <td class="num" style="color:var(--ink-faint)">${fmtMs(Math.max(d.cpuP50, d.cpuP99) * 1000)}</td></tr>`).join('')}
+        </tbody></table>`
+      : '<div class="empty">no durable object activity in 24h</div>';
+  } else errNote('do-table', secErr('doload') ?? 'no data');
+}
+
+function renderKeys(o) {
+  const groups = o?.keys?.groups ?? [];
+  $('keys-table').innerHTML = groups.length
+    ? `<table><tbody>${groups.map(g => `<tr>
+        <td class="mono">${esc(g.tier)}</td><td>${esc(g.type)}</td>
+        <td class="num">${fmtInt(g.active)}</td><td class="num" style="color:var(--ink-faint)">${fmtInt(g.total)}</td></tr>`).join('')}
+      <tr><td style="color:var(--ink-faint);font-size:0.75rem" colspan="4">active / total keys by tier+type</td></tr>
+      </tbody></table>`
+    : '<div class="empty">no keys</div>';
+
+  const top = o?.usage?.top_keys ?? [];
+  $('top-keys').querySelector('tbody').innerHTML = top.length
+    ? top.map(k => `<tr>
+        <td class="mono" title="${esc(k.prefix)}">${esc(short(k.prefix, 22))}</td>
+        <td>${esc(k.tier)}</td>
+        <td class="num">${fmtInt(k.verifies)}</td>
+        <td class="num">${fmtBytes(k.bytes)}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">no usage this month</td></tr>';
+
+  $('usage-month').textContent = o?.month ?? '';
+}
+
+// ---------------- load ----------------
+
+async function load() {
+  const [o, j, a] = await Promise.allSettled([
+    fetch('/opman/api/overview').then(r => r.json()),
+    fetch('/opman/api/jobs').then(r => r.json()),
+    fetch('/opman/api/analytics').then(r => r.json()),
+  ]);
+
+  if (o.status === 'fulfilled' && o.value.ok) {
+    renderCards(o.value, a.status === 'fulfilled' && a.value.ok ? a.value : null);
+    renderKeys(o.value);
+  } else {
+    errNote('cards', 'overview failed');
+  }
+  if (j.status === 'fulfilled' && j.value.ok) renderPipeline(o.status === 'fulfilled' ? o.value : null, j.value);
+  else { setEmpty('job-status', 'jobs api failed'); setEmpty('job-daily'); }
+  if (a.status === 'fulfilled' && a.value.ok) renderAnalytics(a.value);
+  else {
+    ['traffic-chart','status-table','queue-backlog','queue-consumers','r2-table','r2-chart','r2ops-table','d1-table','do-table']
+      .forEach(id => errNote(id, 'analytics api failed'));
+    $('latency-kv').innerHTML = '<div class="empty">—</div>';
+  }
+
+  const now = new Date();
+  $('updated').textContent = `updated ${now.toISOString().slice(11, 19)} UTC`;
+}
+
+load();
+setInterval(load, 60_000);
+</script>
+</body>
+</html>

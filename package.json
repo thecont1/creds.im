@@ -1,0 +1,8 @@
+{
+  "name": "creds-im",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "bash scripts/deploy.sh && wrangler pages deploy .deploy-stage --project-name=creds-im"
+  }
+}
