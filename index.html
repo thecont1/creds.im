@@ -73,57 +73,20 @@
 
   .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 
-  /* ---------- chrome ---------- */
-
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: clamp(0.85rem, 2vw, 1.15rem) clamp(1.25rem, 5vw, 4rem);
-    border-bottom: 1px solid var(--rule);
-  }
-  .wordmark {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-weight: 500;
-    font-size: 0.95rem;
-    letter-spacing: 0.02em;
-    text-decoration: none;
-  }
-  .wordmark em { font-style: normal; color: var(--ink-faint); }
-
   /* ---------- hero ---------- */
 
   .hero {
-    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 5vw, 4rem) clamp(1.5rem, 3vw, 2.25rem);
+    padding: clamp(2rem, 4.5vw, 3.25rem) clamp(1.25rem, 5vw, 4rem) clamp(1.5rem, 3vw, 2.25rem);
     max-width: 1200px;
-  }
-  .hero-kicker {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 0.78rem;
-    color: var(--ink-faint);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    margin-bottom: clamp(0.9rem, 2vw, 1.4rem);
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-  }
-  .hero-kicker::before {
-    content: '';
-    width: 2.2rem;
-    height: 1px;
-    background: var(--rule-strong);
-    display: inline-block;
   }
   h1 {
     font-family: 'Archivo', sans-serif;
     font-weight: 850;
-    font-size: clamp(2.4rem, 6.5vw, 5rem);
+    font-size: clamp(2.6rem, 7vw, 5.6rem);
     line-height: 0.96;
     letter-spacing: -0.025em;
-    max-width: 13ch;
+    max-width: 20ch;
   }
-  h1 .q { color: var(--ink-faint); font-weight: 500; font-style: italic; }
   .hero-sub {
     margin-top: clamp(1.1rem, 2.2vw, 1.6rem);
     font-size: clamp(1.05rem, 2vw, 1.3rem);
@@ -179,6 +142,23 @@
     font-size: 0.8rem;
     color: var(--ink-faint);
   }
+
+  .samples { margin-top: 1.15rem; }
+  .sample-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.5rem;
+    margin-top: 0.5rem;
+  }
+  .sample-list a {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sample-list a::after { content: ' ↗'; color: var(--ink-faint); }
+  .sample-list a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.18em; }
 
   /* ---------- instrument ---------- */
 
@@ -371,31 +351,23 @@
 </head>
 <body>
 
-<header class="topbar">
-  <a class="wordmark" href="/">creds.im<em> — instruments of proof</em></a>
-</header>
-
 <main>
   <section class="hero">
-    <p class="hero-kicker rise rise-1">Verification instruments, built in the open</p>
-    <h1 class="rise rise-1"><span class="q">Is it real?</span><br>Check the creds.</h1>
+    <h1 class="rise rise-1">Verify the creds.</h1>
     <p class="hero-sub rise rise-2">
-      creds.im builds small, sharp tools that answer one question honestly:
-      <strong>can this be trusted?</strong> No hype, no hedging — a plain verdict
-      and the evidence behind it, free for anyone to use.
+      API services for imaging applications and media professionals.
     </p>
   </section>
 
   <section class="section" aria-labelledby="instrument">
     <div class="section-inner">
-      <p class="section-num">01 — the first instrument</p>
       <div class="instrument-head">
-        <h2 id="instrument">Image verification, C2PA</h2>
+        <h2 id="instrument">Content Credentials Verifier</h2>
         <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>live</span>
       </div>
 
       <form class="hook rise rise-3" id="check-form" action="https://c2pa.creds.im/" method="get" target="_blank" rel="noopener">
-        <label class="hook-label" for="uri">Try the first instrument — paste a link to any image on the web</label>
+        <label class="hook-label" for="uri">Try it — paste a link to any image on the web</label>
         <div class="hook-row">
           <input class="hook-input" type="url" id="uri" name="uri" inputmode="url"
                  placeholder="https://example.com/photo.jpg" autocomplete="off" spellcheck="false">
@@ -404,17 +376,27 @@
         <p class="hook-note">Runs in your browser — the image is verified, not collected.</p>
       </form>
 
+      <div class="samples">
+        <span class="hook-label">Or try a real photograph — each carries content credentials</span>
+        <ul class="sample-list">
+          <li><a href="https://c2pa.creds.im/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FAyodhya-TIME%2FMS202401-Ayodhya0878.jpg%3Fraw%3D1" target="_blank" rel="noopener">MS202401-Ayodhya0878.jpg</a></li>
+          <li><a href="https://c2pa.creds.im/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FCHILE%2FDSCF1610.jpg%3Fraw%3D1" target="_blank" rel="noopener">DSCF1610.jpg</a></li>
+          <li><a href="https://c2pa.creds.im/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FNAGALAND%2FMS201912-Nagaland0340.jpg%3Fraw%3D1" target="_blank" rel="noopener">MS201912-Nagaland0340.jpg</a></li>
+          <li><a href="https://c2pa.creds.im/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FHONGKONG%2FMS202309-HongKong0469-Enhanced-NR.jpg%3Fraw%3D1" target="_blank" rel="noopener">MS202309-HongKong0469-Enhanced-NR.jpg</a></li>
+          <li><a href="https://c2pa.creds.im/?uri=https%3A%2F%2Flibrary.thecontrarian.in%2Foriginals%2FGHANA%2FDSCF9243.jpg%3Fraw%3D1" target="_blank" rel="noopener">DSCF9243.jpg</a></li>
+        </ul>
+      </div>
+
       <div class="instrument-body">
         <div class="instrument-copy">
           <p>
-            Cameras and editing tools can now <strong>sign the files they produce</strong> —
-            cryptographically, tamper-evident, under an open standard called C2PA.
-            The signature travels with the image and records where it came from
-            and what was done to it.
-          </p>
-          <p>
-            This instrument reads those credentials and tells you what they say —
-            in plain language, with nothing smoothed over:
+            C2PA — the Coalition for Content Provenance and Authenticity — lets
+            cameras and editing tools <strong>cryptographically sign the files they produce</strong>.
+            Those Content Credentials travel with the image and record where it
+            came from and what was done to it. This instrument reads them and
+            returns a plain verdict: camera-signed, AI-generated, invalid, or no
+            credentials at all.
+            <a href="https://c2pa.org/faqs/" target="_blank" rel="noopener">New to C2PA? Read the FAQs</a>.
           </p>
           <ul class="verdict-list">
             <li><span class="verdict-chip chip-signed">camera-signed</span><span>a real capture device vouches for it</span></li>
@@ -452,7 +434,7 @@
 
   <section class="section forge" aria-labelledby="forge">
     <div class="section-inner">
-      <p class="section-num">02 — the forge</p>
+      <p class="section-num">the forge</p>
       <h2 id="forge" style="margin-top: 0.9rem;">More instruments coming</h2>
       <p>
         creds.im is a workshop, not a wrapper. Each instrument does one
