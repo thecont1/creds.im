@@ -11,5 +11,6 @@ mkdir -p .deploy-stage
 cp index.html .deploy-stage/
 cp -R opman .deploy-stage/
 cp -R functions .deploy-stage/
+cp -R samples .deploy-stage/
 
 echo "Staged $(find .deploy-stage -type f | wc -l | tr -d ' ') files in .deploy-stage/"
