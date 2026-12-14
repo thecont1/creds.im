@@ -23,18 +23,6 @@
 <link rel="stylesheet" href="../site.css">
 <style>
   .price-hero { font-family: 'Archivo', sans-serif; font-weight: 850; font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1; letter-spacing: -0.025em; }
-  .doc-grid { display: grid; gap: 2.75rem; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
-  .doc-block { min-width: 0; }
-  .doc-block h3 {
-    font-family: 'Archivo', sans-serif;
-    font-weight: 700;
-    font-size: 1.15rem;
-    margin-bottom: 0.5rem;
-  }
-  .doc-block p, .doc-block li { color: var(--ink-soft); font-size: 0.95rem; }
-  .doc-block ul { padding-left: 1.2rem; margin: 0.4rem 0 0.8rem; }
-  .doc-block li { margin-bottom: 0.3rem; }
-  .doc-block p.mono-note { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.78rem; color: var(--ink-faint); margin-top: 0.5rem; }
   .cta {
     display: inline-block;
     margin-top: 1.4rem;
@@ -107,9 +95,8 @@
         </tr>
         </tbody>
       </table>
-      <p class="mono-note" style="margin-top:1rem">
-        Browser token calls (<span class="mono">X-Mcp-Token</span>) and the operator key are unmetered.
-        Metered calls reserve before work and settle after — a failed call releases its hold and costs nothing.
+      <p class="mono-note">
+        Every <span class="mono">creds_live_</span> call is metered; failed calls release their hold and cost nothing.
         Credit packs ($5 / $20 / $50, custom ≥ $0.50) are bought at
         <a href="https://billing.creds.im" target="_blank" rel="noopener">billing.creds.im</a>;
         the machine-readable card is <a href="https://billing.creds.im/v1/pricing" target="_blank" rel="noopener">billing.creds.im/v1/pricing</a>.
@@ -149,7 +136,7 @@
         <tr><td class="mono">content pass</td><td class="mono">1.0 / pass</td><td>Expensive — re-layout from scratch</td></tr>
         </tbody>
       </table>
-      <p class="mono-note" style="margin-top:1rem">Example: a 10-page report with 5 images and 2 tables ≈ 10 + 5 + (2×10×0.5) = 25 units ≈ $0.50. Always estimate before you commit: POST /v1/projects/{id}/estimate.</p>
+      <p class="mono-note">Example: a 10-page report with 5 images and 2 tables ≈ 10 + 5 + (2×10×0.5) = 25 units ≈ $0.50. Always estimate before you commit: POST /v1/projects/{id}/estimate.</p>
     </div>
   </section>
 
@@ -163,14 +150,14 @@
         <h2>How a delivery flows</h2>
       </div>
       <div class="section-copy">
-        <ol style="padding-left:1.2rem;color:var(--ink-soft)">
-          <li style="margin-bottom:.45rem"><strong style="color:var(--ink)">Open</strong> — <span class="mono">POST /v1/projects</span> with the document; get a project id, a 24h TTL, and a non-binding estimate.</li>
-          <li style="margin-bottom:.45rem"><strong style="color:var(--ink)">Iterate</strong> — <span class="mono">passes</span> for style/content revisions; metered into the project budget but never billed.</li>
-          <li style="margin-bottom:.45rem"><strong style="color:var(--ink)">Estimate</strong> — <span class="mono">POST /v1/projects/{id}/estimate</span> prices the final document from the rate card before you pay.</li>
-          <li style="margin-bottom:.45rem"><strong style="color:var(--ink)">Deliver</strong> — <span class="mono">POST /v1/projects/{id}/deliver</span> once; the wallet is authorized and committed in the same request. Returns a signed, expiring download URL — or 402 when the wallet can't cover it.</li>
-          <li><strong style="color:var(--ink)">Abandon</strong> — <span class="mono">POST /v1/projects/{id}/abandon</span> ends the project and bills nothing.</li>
+        <ol>
+          <li><strong>Open</strong> — <span class="mono">POST /v1/projects</span> with the document; get a project id, a 24h TTL, and a non-binding estimate.</li>
+          <li><strong>Iterate</strong> — <span class="mono">passes</span> for style/content revisions; metered into the project budget but never billed.</li>
+          <li><strong>Estimate</strong> — <span class="mono">POST /v1/projects/{id}/estimate</span> prices the final document from the rate card before you pay.</li>
+          <li><strong>Deliver</strong> — <span class="mono">POST /v1/projects/{id}/deliver</span> once; the wallet is authorized and committed in the same request. Returns a signed, expiring download URL — or 402 when the wallet can't cover it.</li>
+          <li><strong>Abandon</strong> — <span class="mono">POST /v1/projects/{id}/abandon</span> ends the project and bills nothing.</li>
         </ol>
-        <p class="mono-note" style="margin-top:1rem">Default per-project budget cap: $2.00 of work. Full contract: <a href="/docs/">API docs</a> · <a href="https://flatwrite.creds.im/openapi.yaml" target="_blank" rel="noopener">openapi.yaml</a></p>
+        <p class="mono-note">Default per-project budget cap: $2.00 of work. Full contract: <a href="/docs/">API docs</a> · <a href="https://flatwrite.creds.im/openapi.yaml" target="_blank" rel="noopener">openapi.yaml</a></p>
       </div>
     </div>
   </section>

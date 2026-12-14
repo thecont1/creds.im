@@ -31,6 +31,10 @@
     --ink-faint: oklch(0.52 0.012 260);
     --rule: oklch(0.21 0.015 260 / 0.14);
     --rule-strong: oklch(0.21 0.015 260 / 0.32);
+    --live: oklch(0.62 0.15 155);
+    --live-ink: oklch(0.42 0.11 155);
+    --warn: oklch(0.68 0.15 60);
+    --warn-ink: oklch(0.5 0.14 60);
     --accent: oklch(0.45 0.16 255);
     --danger: oklch(0.5 0.16 25);
     --focus-ring: oklch(0.55 0.15 255);
@@ -47,16 +51,15 @@
     --ink-faint: oklch(0.65 0.01 250);
     --rule: oklch(0.93 0.005 250 / 0.16);
     --rule-strong: oklch(0.93 0.005 250 / 0.38);
+    --live: oklch(0.72 0.15 155);
+    --live-ink: oklch(0.78 0.13 155);
+    --warn: oklch(0.78 0.13 65);
+    --warn-ink: oklch(0.82 0.12 65);
     --accent: oklch(0.75 0.12 250);
     --danger: oklch(0.78 0.14 30);
     --focus-ring: oklch(0.7 0.13 250);
     color-scheme: dark;
   }
-  :root[data-theme="dark"] .chip-signed  { color: oklch(0.8 0.12 155); }
-  :root[data-theme="dark"] .chip-ai      { color: oklch(0.82 0.12 65); }
-  :root[data-theme="dark"] .chip-invalid { color: oklch(0.78 0.14 30); }
-  :root[data-theme="dark"] .chip-none { color: var(--ink); }
-
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   html { scroll-behavior: smooth; }
@@ -257,10 +260,10 @@
     min-width: 8.2rem;
     text-align: center;
   }
-  .chip-signed  { color: oklch(0.45 0.12 155); background: oklch(0.62 0.15 155 / 0.13); }
-  .chip-ai      { color: oklch(0.5 0.14 60);  background: oklch(0.68 0.15 60 / 0.16); }
-  .chip-invalid { color: oklch(0.5 0.16 25);  background: oklch(0.6 0.18 25 / 0.13); }
-  .chip-none    { color: var(--ink-soft);     background: var(--rule); }
+  .chip-signed  { color: var(--live-ink); background: color-mix(in oklch, var(--live) 14%, transparent); }
+  .chip-ai      { color: var(--warn-ink); background: color-mix(in oklch, var(--warn) 16%, transparent); }
+  .chip-invalid { color: var(--danger);   background: color-mix(in oklch, var(--danger) 13%, transparent); }
+  .chip-none    { color: var(--ink-soft); background: var(--rule); }
   .verdict-list span:last-child { color: var(--ink-soft); }
 
   .instrument-links { align-self: start; }

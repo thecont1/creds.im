@@ -21,20 +21,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,850;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../site.css">
-<style>
-  .doc-grid { display: grid; gap: 2.75rem; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
-  .doc-block { min-width: 0; }
-  .doc-block h3 {
-    font-family: 'Archivo', sans-serif;
-    font-weight: 700;
-    font-size: 1.15rem;
-    margin-bottom: 0.5rem;
-  }
-  .doc-block p, .doc-block li { color: var(--ink-soft); font-size: 0.95rem; }
-  .doc-block ul { padding-left: 1.2rem; margin: 0.4rem 0 0.8rem; }
-  .doc-block li { margin-bottom: 0.3rem; }
-  .doc-block p.mono-note { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.78rem; color: var(--ink-faint); margin-top: 0.5rem; }
-</style>
 </head>
 <body>
 
@@ -73,14 +59,12 @@
           balance; an unknown or revoked key fails with <span class="mono">401</span>.
         </p>
         <p>
-          Browser clients cannot use long-lived keys. They mint a short-lived
-          <strong>X-Mcp-Token</strong> (60-second TTL, HMAC-signed) from the service's
-          <span class="mono">/v1/*/token</span> endpoint — the request
-          <span class="mono">Origin</span> must be on the trusted-origin allowlist.
-          Token calls are free; they never touch the wallet. The operator
-          <span class="mono">X-Api-Key</span> remains for unmetered
-          server-to-server use and is rejected when an
-          <span class="mono">Origin</span> header is present.
+          Browser clients should not embed long-lived keys. The FlatWrite app at
+          <a href="https://flatwrite.md/" target="_blank" rel="noopener">flatwrite.md</a>
+          reaches these APIs through same-origin <span class="mono">/api/agent-*</span>
+          proxies that hold the site's funded key server-side. Direct browser calls
+          with a creds.im key are not CORS-readable; use a server or agent runtime
+          for metered calls.
         </p>
         <p>
           Rate limits are per caller IP and reported on every response as
@@ -111,13 +95,8 @@
         <tbody>
                       <tr>
               <td><span class="method post">POST</span> <span class="mono endpoint">/v1/render</span></td>
-              <td class="mono">creds_live_ / X-Mcp-Token</td>
-              <td>Renders markdown (or a <span class="mono">markdownUrl</span>) into <span class="mono">{ head, body }</span> HTML fragments. Metered per call for creds keys; token and operator calls are free.</td>
-            </tr>
-            <tr>
-              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/render/token</span></td>
-              <td class="mono">Origin allowlist</td>
-              <td>Mints a 60s <span class="mono">scope: mcp</span> browser token.</td>
+              <td class="mono">creds_live_</td>
+              <td>Renders markdown (or a <span class="mono">markdownUrl</span>) into <span class="mono">{ head, body }</span> HTML fragments. Metered per call for creds_live_ keys.</td>
             </tr>
         </tbody>
       </table>
@@ -137,13 +116,8 @@ curl -X POST https://flatwrite.creds.im/v1/render \
         <tbody>
                       <tr>
               <td><span class="method post">POST</span> <span class="mono endpoint">/v1/assist</span></td>
-              <td class="mono">creds_live_ / X-Mcp-Token</td>
-              <td>Single model call via OpenRouter. Modes: <span class="mono">rewrite</span>, <span class="mono">shorten</span>, <span class="mono">fix_grammar</span>, <span class="mono">custom</span>. Stateless — nothing persisted. Metered per token, 1,000-micros minimum.</td>
-            </tr>
-            <tr>
-              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/assist/token</span></td>
-              <td class="mono">Origin allowlist</td>
-              <td>Mints a 60s <span class="mono">scope: assist</span> token for browser clients.</td>
+              <td class="mono">creds_live_</td>
+              <td>Single model call via OpenRouter. Modes: <span class="mono">rewrite</span>, <span class="mono">shorten</span>, <span class="mono">fix_grammar</span>, <span class="mono">custom</span>. Stateless — nothing persisted. Metered per model token, 1,000-micros minimum.</td>
             </tr>
             <tr>
               <td><span class="method get">GET</span> <span class="mono endpoint">/v1/assist/health</span></td>
@@ -168,13 +142,8 @@ curl -X POST https://flatwrite.creds.im/v1/assist \
         <tbody>
                       <tr>
               <td><span class="method post">POST</span> <span class="mono endpoint">/v1/extract</span></td>
-              <td class="mono">creds_live_ / X-Mcp-Token</td>
+              <td class="mono">creds_live_</td>
               <td><span class="mono">multipart/form-data</span> file upload → deterministic Markdown. In-process WASM (AnyDoc + pdf-inspector); no upstream service. PDF, DOCX, PPTX, XLSX, CSV, EPUB.</td>
-            </tr>
-            <tr>
-              <td><span class="method post">POST</span> <span class="mono endpoint">/v1/extract/token</span></td>
-              <td class="mono">Origin allowlist</td>
-              <td>Mints a 60s <span class="mono">scope: mcp</span> token for browser clients.</td>
             </tr>
         </tbody>
       </table>
@@ -193,7 +162,7 @@ curl -X POST https://flatwrite.creds.im/v1/extract \
         <tbody>
                       <tr>
               <td><span class="method post">POST</span> <span class="mono endpoint">/mcp</span></td>
-              <td class="mono">creds_live_ / X-Mcp-Token</td>
+              <td class="mono">creds_live_</td>
               <td>Model Context Protocol server (Streamable HTTP) exposing FlatWrite tools — <span class="mono">render_markdown</span>, <span class="mono">assist_document</span>, and the metered PDF project tools — to MCP clients. The caller's key is forwarded upstream, so each call bills the caller's own wallet.</td>
             </tr>
         </tbody>
@@ -255,9 +224,9 @@ curl -X POST https://flatwrite.creds.im/v1/extract \
         </thead>
         <tbody>
                     <tr><td class="mono">400</td><td class="mono">INVALID_INPUT · BAD_REQUEST</td><td>Malformed body, missing fields, or a value outside the documented range.</td></tr>
-          <tr><td class="mono">401</td><td class="mono">UNAUTHORIZED</td><td>Missing, unknown, or revoked creds.im key — or an invalid/expired X-Mcp-Token.</td></tr>
+          <tr><td class="mono">401</td><td class="mono">UNAUTHORIZED</td><td>Missing, unknown, or revoked creds.im key.</td></tr>
           <tr><td class="mono">402</td><td class="mono">INSUFFICIENT_CREDITS</td><td>The wallet (or the project budget) cannot cover the charge. <span class="mono">available_micros</span> carries the remaining balance; top up at billing.creds.im.</td></tr>
-          <tr><td class="mono">403</td><td class="mono">FORBIDDEN · ORIGIN_NOT_ALLOWED</td><td>Key not authorized for the operation, or the token-mint Origin is not allowlisted.</td></tr>
+          <tr><td class="mono">403</td><td class="mono">FORBIDDEN</td><td>Key not authorized for the operation.</td></tr>
           <tr><td class="mono">404</td><td class="mono">NOT_FOUND</td><td>No such project or document.</td></tr>
           <tr><td class="mono">409</td><td class="mono">PROJECT_OWNERSHIP_CONFLICT · ILLEGAL_TRANSITION</td><td>The project belongs to another account, or the requested transition is not legal from its state.</td></tr>
           <tr><td class="mono">410</td><td class="mono">PROJECT_EXPIRED · ENDPOINT_RETIRED</td><td>Project past its TTL, or a retired endpoint kept only to answer machine-readably.</td></tr>
@@ -268,7 +237,7 @@ curl -X POST https://flatwrite.creds.im/v1/extract \
           <tr><td class="mono">503</td><td class="mono">BILLING_UNAVAILABLE · NOT_CONFIGURED</td><td>The billing service could not be reached — the request fails closed and nothing is charged.</td></tr>
         </tbody>
       </table>
-        <p class="mono-note" style="margin-top:1rem">Every error body carries <span class="mono">{ error, code }</span> (assist wraps it as <span class="mono">{ ok:false, error:{ code, message, retryable } }</span>); 402s add <span class="mono">available_micros</span>. The full enum lives in openapi.yaml.</p>
+        <p class="mono-note">Every error body carries <span class="mono">{ error, code }</span> (assist wraps it as <span class="mono">{ ok:false, error:{ code, message, retryable } }</span>); 402s add <span class="mono">available_micros</span>. The full enum lives in openapi.yaml.</p>
       </div>
     </div>
   </section>
