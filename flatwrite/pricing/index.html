@@ -9,7 +9,7 @@
 <meta property="og:title" content="FlatWrite pricing">
 <meta property="og:description" content="Pay per call on the shared creds.im wallet — render, assist, extract, deliver.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://flatwrite.creds.im/dashboard/">
+<meta property="og:url" content="https://flatwrite.creds.im/pricing/">
 <script>
   try {
     if (localStorage.getItem('creds-theme') === 'dark') {
@@ -22,10 +22,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,850;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../site.css">
 <style>
-  .price-hero { font-family: 'Archivo', sans-serif; font-weight: 850; font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1; letter-spacing: -0.025em; }
   .cta {
     display: inline-block;
-    margin-top: 1.4rem;
+    justify-self: start;
+    margin: 1.4rem 0;
     font-family: 'Archivo', sans-serif;
     font-weight: 700;
     font-size: 1rem;
@@ -43,20 +43,62 @@
 <body>
 
 <header class="wordmark">
-  <a class="host" href="/"><b>flatwrite</b>.creds.im</a>
-  <a class="up" href="https://creds.im/">creds.im</a>
+  <div class="service-switcher host" data-service-switcher>
+    <button class="service-trigger" type="button" aria-expanded="false" aria-controls="service-menu" aria-label="Choose a creds.im service, currently flatwrite">
+      <span class="service-name">flatwrite</span><span class="service-caret" aria-hidden="true">▾</span>
+    </button><span class="service-suffix" aria-hidden="true">.creds.im</span>
+    <ul class="service-menu" id="service-menu" hidden>
+      <li class="service-menu-heading" aria-hidden="true">creds.im switchboard</li>
+      <li><a href="https://www.creds.im/" aria-label="www.creds.im"><span class="service-option">www</span><span class="service-domain" aria-hidden="true">.creds.im</span></a></li>
+      <li><a href="https://c2pa.creds.im/" aria-label="c2pa.creds.im"><span class="service-option">c2pa</span><span class="service-domain" aria-hidden="true">.creds.im</span></a></li>
+      <li><a href="https://flatwrite.creds.im/" aria-label="flatwrite.creds.im" aria-current="true"><span class="service-option">flatwrite</span><span class="service-domain service-current" aria-hidden="true">current</span></a></li>
+    </ul>
+  </div>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">dark</button>
 </header>
 
 <main>
   <section class="hero">
-    <h1 class="rise rise-1 price-hero">Pay per call.<br>One wallet.</h1>
+    <h1 class="rise rise-1">FlatWrite</h1>
     <p class="hero-sub rise rise-2">
-      FlatWrite is free for humans at <a href="https://flatwrite.md/" target="_blank" rel="noopener">flatwrite.md</a>.
-      Agents and pipelines pay per call from a <strong>shared prepaid creds.im wallet</strong> —
-      the same balance that powers every service on this domain, with
-      <strong>$1.00 of free credit every month</strong>.
+      Markdown publishing for <strong>humans and agents</strong>. Free for people
+      at <a href="https://flatwrite.md/" target="_blank" rel="noopener">flatwrite.md</a>;
+      metered API access for software that writes, renders, extracts, or delivers documents.
     </p>
-    <a class="cta rise rise-3" href="https://billing.creds.im" target="_blank" rel="noopener">Get a key &amp; top up — billing.creds.im</a>
+
+    <nav class="instrument-links rise rise-3" aria-label="FlatWrite links">
+      <p class="menu-label">Things you can do</p>
+      <ul class="link-list">
+        <li><a href="/" data-app-url="https://flatwrite.md/" aria-label="Open the app in a new window and go to the FlatWrite homepage">
+          <span class="link-title">Open the app</span>
+          <span class="link-desc">flatwrite.md — free</span>
+        </a></li>
+        <li><a href="/docs/">
+          <span class="link-title">Read the docs</span>
+          <span class="link-desc">for agents &amp; pipelines</span>
+        </a></li>
+        <li><a href="/pricing/" aria-current="page">
+          <span class="link-title">View pricing</span>
+          <span class="link-desc">shared wallet &amp; rates</span>
+        </a></li>
+      </ul>
+    </nav>
+
+
+  </section>
+
+  <section class="section section-overview" aria-labelledby="pricing-statement">
+    <div class="section-inner">
+      <h2 id="pricing-statement" class="section-statement">Free for humans. Metered for machines.</h2>
+      <div class="section-copy page-intro">
+        <p>
+          FlatWrite is free for humans at <a href="https://flatwrite.md/" target="_blank" rel="noopener">flatwrite.md</a>.
+          Agents and pipelines pay per call from a <strong>shared prepaid creds.im wallet</strong> —
+          the same balance that powers every service on this domain, with
+          <strong>$1.00 of free credit every month</strong>.
+        </p>
+      </div>
+    </div>
   </section>
 
   <section class="section" aria-label="Rate card">
@@ -68,6 +110,7 @@
         </svg>
         <h2>The rate card</h2>
       </div>
+      <a class="cta" href="https://billing.creds.im" target="_blank" rel="noopener">Get a key &amp; top up — billing.creds.im</a>
       <table class="doc-table" style="max-width:44rem">
         <thead>
           <tr><th>Service</th><th>Endpoint</th><th>Price</th></tr>
@@ -166,12 +209,6 @@
 <footer>
   <div class="foot-inner">
     <span class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in/" target="_blank" rel="noopener">thecontrarian.in</a></span>
-    <nav aria-label="Footer">
-      <a href="/">home</a>
-      <a href="/docs/">docs</a>
-      <a href="https://flatwrite.md/" target="_blank" rel="noopener">app</a>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">dark</button>
-    </nav>
   </div>
 </footer>
 <script src="../theme.js"></script>

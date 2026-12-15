@@ -1,2 +1,4 @@
 /app https://flatwrite.md 302
 /app/ https://flatwrite.md 302
+/dashboard /pricing/ 301
+/dashboard/ /pricing/ 301

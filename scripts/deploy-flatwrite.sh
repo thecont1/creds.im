@@ -10,7 +10,7 @@ mkdir -p .deploy-stage-flatwrite
 
 cp flatwrite/index.html flatwrite/site.css flatwrite/theme.js flatwrite/openapi.yaml .deploy-stage-flatwrite/
 cp favicon.svg .deploy-stage-flatwrite/
-cp -R flatwrite/docs flatwrite/dashboard .deploy-stage-flatwrite/
+cp -R flatwrite/docs flatwrite/pricing .deploy-stage-flatwrite/
 cp flatwrite/_redirects .deploy-stage-flatwrite/
 
 echo "Staged $(find .deploy-stage-flatwrite -type f | wc -l | tr -d ' ') files in .deploy-stage-flatwrite/"
