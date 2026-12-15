@@ -412,6 +412,12 @@
             credentials at all.
             <a href="https://c2pa.org/faqs/" target="_blank" rel="noopener">New to C2PA? Read the FAQs</a>.
           </p>
+          <p>
+            Three ways in: use the <strong>free browser verifier</strong> to check an image by hand;
+            use the metered REST or MCP API from a server with a secret <code>creds_live_…</code> key;
+            or add the browser badge and overlay to your site with a publishable <code>c2pa_pub_…</code> key.
+            Server keys must never be shipped to a browser. Both API lanes draw from your shared creds.im wallet.
+          </p>
           <ul class="verdict-list">
             <li><span class="verdict-chip chip-signed">camera-signed</span><span>a real capture device vouches for it</span></li>
             <li><span class="verdict-chip chip-ai">ai-generated</span><span>the credentials themselves say so</span></li>
@@ -429,15 +435,21 @@
               </a>
             </li>
             <li>
-              <a href="https://c2pa.creds.im/docs/" target="_blank" rel="noopener">
-                <span class="link-title">Read the docs</span>
-                <span class="link-desc">REST &amp; MCP API for builders</span>
+              <a href="https://c2pa.creds.im/integrate/" target="_blank" rel="noopener">
+                <span class="link-title">Add it to your site</span>
+                <span class="link-desc">guided setup for the browser badge and overlay</span>
               </a>
             </li>
             <li>
-              <a href="https://c2pa.creds.im/dashboard/" target="_blank" rel="noopener">
-                <span class="link-title">Get an API key</span>
-                <span class="link-desc">$1 free credit monthly</span>
+              <a href="https://c2pa.creds.im/docs/" target="_blank" rel="noopener">
+                <span class="link-title">Read the docs</span>
+                <span class="link-desc">browser embed, REST &amp; MCP API</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://billing.creds.im" target="_blank" rel="noopener">
+                <span class="link-title">Create an account &amp; get a key</span>
+                <span class="link-desc">shared wallet · $1 free credit monthly</span>
               </a>
             </li>
           </ul>
@@ -487,7 +499,7 @@
               </a>
             </li>
             <li>
-              <a href="https://flatwrite.creds.im/dashboard/" target="_blank" rel="noopener">
+              <a href="https://flatwrite.creds.im/pricing/" target="_blank" rel="noopener">
                 <span class="link-title">See pricing</span>
                 <span class="link-desc">shared creds.im credit</span>
               </a>
@@ -505,7 +517,8 @@
     <nav aria-label="Footer">
       <a href="https://c2pa.creds.im/app/" target="_blank" rel="noopener">verify</a>
       <a href="https://c2pa.creds.im/docs/" target="_blank" rel="noopener">docs</a>
-      <a href="https://c2pa.creds.im/dashboard/" target="_blank" rel="noopener">keys</a>
+      <a href="https://c2pa.creds.im/integrate/" target="_blank" rel="noopener">integrate</a>
+      <a href="https://billing.creds.im" target="_blank" rel="noopener">account &amp; keys</a>
       <a href="https://flatwrite.creds.im/" target="_blank" rel="noopener">flatwrite</a>
       <a href="https://billing.creds.im" target="_blank" rel="noopener">billing</a>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">dark</button>
