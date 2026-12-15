@@ -38,6 +38,8 @@
     --accent: oklch(0.45 0.16 255);
     --danger: oklch(0.5 0.16 25);
     --focus-ring: oklch(0.55 0.15 255);
+    --pad: clamp(1.25rem, 4vw, 4rem);
+    --gutter: clamp(2.35rem, 6vw, 5rem);
     color-scheme: light;
   }
   /* Dark is manual-only: footer toggle sets data-theme="dark" on <html>
@@ -89,6 +91,198 @@
   }
 
   .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+  /* ---------- wordmark ---------- */
+
+  .wordmark {
+    padding: 1.1rem clamp(1.25rem, 5vw, 4rem);
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .wordmark .host {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .service-switcher { position: relative; display: flex; align-items: baseline; }
+  .service-trigger {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.65rem;
+    padding: 0.18rem 0.42rem 0.2rem 0.52rem;
+    border: 1px solid var(--rule-strong);
+    border-bottom-width: 2px;
+    border-radius: 2px;
+    background: color-mix(in oklch, var(--canvas-raised) 74%, transparent);
+    color: var(--ink);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: inset 0 -1px 0 color-mix(in oklch, var(--ink) 9%, transparent);
+    transition:
+      transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.16s ease,
+      background-color 0.16s ease,
+      color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+  .service-trigger:hover {
+    transform: translateY(-1px);
+    border-color: var(--ink);
+    background: var(--canvas-raised);
+    box-shadow: 0 0.3rem 0.75rem color-mix(in oklch, var(--ink) 10%, transparent);
+  }
+  .service-trigger:active {
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+  .service-trigger[aria-expanded="true"] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--canvas);
+    box-shadow: 0 0.38rem 0.9rem color-mix(in oklch, var(--ink) 14%, transparent);
+  }
+  .service-name { font-weight: 500; }
+  .service-caret {
+    display: inline-block;
+    margin-left: 0.28em;
+    color: var(--ink-faint);
+    font-size: 0.68em;
+    line-height: 1;
+    transform-origin: 50% 55%;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
+  }
+  .service-trigger[aria-expanded="true"] .service-caret {
+    color: color-mix(in oklch, var(--canvas) 78%, transparent);
+    transform: rotate(180deg);
+  }
+  .service-suffix {
+    margin-left: 0.2em;
+    color: var(--ink-soft);
+    transition: color 0.16s ease;
+  }
+  .service-trigger:hover + .service-suffix,
+  .service-trigger[aria-expanded="true"] + .service-suffix { color: var(--ink); }
+
+  .service-menu {
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    left: 0;
+    z-index: 20;
+    width: max-content;
+    min-width: 14rem;
+    max-width: calc(100vw - 2.5rem);
+    list-style: none;
+    border: 1px solid var(--rule-strong);
+    border-top: 0.18rem solid var(--ink);
+    background: var(--canvas-raised);
+    box-shadow: 0 0.9rem 2.25rem color-mix(in oklch, var(--ink) 14%, transparent);
+    transform-origin: top left;
+    animation: service-menu-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .service-menu li { animation: service-row-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .service-menu li:nth-child(2) { animation-delay: 0.035s; }
+  .service-menu li:nth-child(3) { animation-delay: 0.07s; }
+  .service-menu li:nth-child(4) { animation-delay: 0.105s; }
+  .service-menu li + li { border-top: 1px solid var(--rule); }
+  .service-menu-heading {
+    padding: 0.48rem 0.75rem 0.42rem;
+    color: var(--ink-faint);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .service-menu a {
+    position: relative;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 1.4rem;
+    align-items: baseline;
+    min-height: 2.35rem;
+    padding: 0.58rem 0.75rem 0.62rem 0.82rem;
+    overflow: hidden;
+    color: var(--ink-soft);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.78rem;
+    text-decoration: none;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .service-menu a::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 0.22rem;
+    background: var(--ink);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .service-menu a:hover,
+  .service-menu a:focus-visible {
+    background: color-mix(in oklch, var(--ink) 5%, transparent);
+    color: var(--ink);
+    outline-offset: -2px;
+  }
+  .service-menu a:hover::before,
+  .service-menu a:focus-visible::before { transform: scaleY(1); }
+  .service-option { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+  .service-menu a:hover .service-option,
+  .service-menu a:focus-visible .service-option { transform: translateX(0.16rem); }
+  .service-domain {
+    justify-self: end;
+    color: var(--ink-faint);
+    font-size: 0.66rem;
+    letter-spacing: 0.01em;
+    transition: color 0.16s ease;
+  }
+  .service-menu a:not([aria-current]) .service-domain::after {
+    content: '↗';
+    display: inline-block;
+    margin-left: 0.34rem;
+    opacity: 0;
+    transform: translate(-0.18rem, 0.14rem);
+    transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .service-menu a:not([aria-current]):hover .service-domain::after,
+  .service-menu a:not([aria-current]):focus-visible .service-domain::after {
+    opacity: 0.86;
+    transform: none;
+  }
+  .service-menu a[aria-current],
+  .service-menu a[aria-current]:hover,
+  .service-menu a[aria-current]:focus-visible { background: var(--ink); color: var(--canvas); }
+  .service-menu a[aria-current] .service-domain {
+    color: color-mix(in oklch, var(--canvas) 74%, transparent);
+  }
+  .service-current {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  @keyframes service-menu-in {
+    from { opacity: 0; transform: translateY(-0.28rem) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes service-row-in {
+    from { opacity: 0; transform: translateX(-0.28rem); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .theme-toggle { position: relative; }
+  .theme-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -0.85rem -0.5rem;
+  }
 
   /* ---------- hero ---------- */
 
@@ -316,19 +510,6 @@
   }
   .foot-copy { font-size: 0.85rem; color: var(--ink-faint); }
   .foot-copy a { color: inherit; }
-  footer nav { display: flex; gap: 1.25rem; font-size: 0.8rem; align-items: baseline; }
-  footer nav a {
-    position: relative;
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    color: var(--ink-faint);
-    text-decoration: none;
-  }
-  footer nav a::after, .theme-toggle::after {
-    content: '';
-    position: absolute;
-    inset: -0.85rem -0.5rem;
-  }
-  footer nav a:hover { color: var(--ink); }
   .theme-toggle {
     position: relative;
     font-family: 'IBM Plex Mono', ui-monospace, monospace;
@@ -341,6 +522,22 @@
   }
   .theme-toggle:hover { color: var(--ink); }
   .theme-toggle::before { content: '◦ '; color: var(--rule-strong); }
+
+
+  .wordmark {
+    max-width: none;
+    margin: 0;
+    padding: 1.15rem var(--pad) 0;
+  }
+  .wordmark .host { margin-left: var(--gutter); }
+
+  .hero > *,
+  .section-inner,
+  .foot-inner { margin-left: var(--gutter); }
+
+  @media (max-width: 760px) {
+    :root { --gutter: 2rem; }
+  }
 
   /* ---------- entrance ---------- */
 
@@ -360,6 +557,21 @@
 </style>
 </head>
 <body>
+
+<header class="wordmark">
+  <div class="service-switcher host" data-service-switcher>
+    <button class="service-trigger" type="button" aria-expanded="false" aria-controls="service-menu" aria-label="Choose a creds.im service, currently www">
+      <span class="service-name">www</span><span class="service-caret" aria-hidden="true">▾</span>
+    </button><span class="service-suffix" aria-hidden="true">.creds.im</span>
+    <ul class="service-menu" id="service-menu" hidden>
+      <li class="service-menu-heading" aria-hidden="true">creds.im switchboard</li>
+      <li><a href="https://www.creds.im/" aria-label="www.creds.im" aria-current="true"><span class="service-option">www</span><span class="service-domain service-current" aria-hidden="true">current</span></a></li>
+      <li><a href="https://c2pa.creds.im/" aria-label="c2pa.creds.im"><span class="service-option">c2pa</span><span class="service-domain" aria-hidden="true">.creds.im</span></a></li>
+      <li><a href="https://flatwrite.creds.im/" aria-label="flatwrite.creds.im"><span class="service-option">flatwrite</span><span class="service-domain" aria-hidden="true">.creds.im</span></a></li>
+    </ul>
+  </div>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">dark</button>
+</header>
 
 <main>
   <section class="hero">
@@ -514,15 +726,6 @@
 <footer>
   <div class="foot-inner">
     <p class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in" target="_blank" rel="noopener">thecontrarian.in</a></p>
-    <nav aria-label="Footer">
-      <a href="https://c2pa.creds.im/app/" target="_blank" rel="noopener">verify</a>
-      <a href="https://c2pa.creds.im/docs/" target="_blank" rel="noopener">docs</a>
-      <a href="https://c2pa.creds.im/integrate/" target="_blank" rel="noopener">integrate</a>
-      <a href="https://billing.creds.im" target="_blank" rel="noopener">account &amp; keys</a>
-      <a href="https://flatwrite.creds.im/" target="_blank" rel="noopener">flatwrite</a>
-      <a href="https://billing.creds.im" target="_blank" rel="noopener">billing</a>
-      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">dark</button>
-    </nav>
   </div>
 </footer>
 
@@ -580,6 +783,7 @@
       var dark = root.getAttribute('data-theme') === 'dark';
       btn.textContent = dark ? 'light' : 'dark';
       btn.setAttribute('aria-pressed', String(dark));
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     }
     btn.addEventListener('click', function () {
       var dark = root.getAttribute('data-theme') === 'dark';
@@ -593,6 +797,67 @@
     });
     sync();
   })();
+
+  (function () {
+    var switcher = document.querySelector('[data-service-switcher]');
+    if (!switcher) return;
+    var trigger = switcher.querySelector('.service-trigger');
+    var menu = switcher.querySelector('.service-menu');
+    var links = Array.prototype.slice.call(menu.querySelectorAll('a'));
+
+    function openMenu() {
+      menu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeMenu(restoreFocus) {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) trigger.focus();
+    }
+
+    trigger.addEventListener('click', function () {
+      if (menu.hidden) openMenu(); else closeMenu(false);
+    });
+
+    trigger.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        event.stopPropagation();
+        openMenu();
+        links[0].focus();
+      }
+    });
+
+    switcher.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeMenu(true);
+      var index = links.indexOf(document.activeElement);
+      if (index === -1) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        links[(index + 1) % links.length].focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        links[(index - 1 + links.length) % links.length].focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        links[0].focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        links[links.length - 1].focus();
+      }
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!switcher.contains(event.target)) closeMenu(false);
+    });
+
+    document.addEventListener('focusin', function (event) {
+      if (!switcher.contains(event.target)) closeMenu(false);
+    });
+  })();
+
 </script>
 
 </body>
