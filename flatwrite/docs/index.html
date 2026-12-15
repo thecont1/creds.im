@@ -25,18 +25,59 @@
 <body>
 
 <header class="wordmark">
-  <a class="host" href="/"><b>flatwrite</b>.creds.im</a>
-  <a class="up" href="https://creds.im/">creds.im</a>
+  <div class="service-switcher host" data-service-switcher>
+    <button class="service-trigger" type="button" aria-expanded="false" aria-controls="service-menu" aria-label="Choose a creds.im service, currently flatwrite">
+      <span class="service-name">flatwrite</span><span class="service-caret" aria-hidden="true">▾</span>
+    </button><span class="service-suffix" aria-hidden="true">.creds.im</span>
+    <ul class="service-menu" id="service-menu" hidden>
+      <li class="service-menu-heading" aria-hidden="true">creds.im switchboard</li>
+      <li><a href="https://www.creds.im/" aria-label="www.creds.im"><span class="service-option">www</span><span class="service-domain" aria-hidden="true">.creds.im</span></a></li>
+      <li><a href="https://c2pa.creds.im/" aria-label="c2pa.creds.im"><span class="service-option">c2pa</span><span class="service-domain" aria-hidden="true">.creds.im</span></a></li>
+      <li><a href="https://flatwrite.creds.im/" aria-label="flatwrite.creds.im" aria-current="true"><span class="service-option">flatwrite</span><span class="service-domain service-current" aria-hidden="true">current</span></a></li>
+    </ul>
+  </div>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">dark</button>
 </header>
 
 <main>
   <section class="hero">
-    <h1 class="rise rise-1">API docs</h1>
+    <h1 class="rise rise-1">FlatWrite</h1>
     <p class="hero-sub rise rise-2">
-      The FlatWrite HTTP surface, written for agents. One host —
-      <span class="mono">flatwrite.creds.im</span> — one wallet. OpenAPI at
-      <a href="https://flatwrite.creds.im/openapi.yaml" target="_blank" rel="noopener">flatwrite.creds.im/openapi.yaml</a>.
+      Markdown publishing for <strong>humans and agents</strong>. Free for people
+      at <a href="https://flatwrite.md/" target="_blank" rel="noopener">flatwrite.md</a>;
+      metered API access for software that writes, renders, extracts, or delivers documents.
     </p>
+
+    <nav class="instrument-links rise rise-3" aria-label="FlatWrite links">
+      <p class="menu-label">Things you can do</p>
+      <ul class="link-list">
+        <li><a href="/" data-app-url="https://flatwrite.md/" aria-label="Open the app in a new window and go to the FlatWrite homepage">
+          <span class="link-title">Open the app</span>
+          <span class="link-desc">flatwrite.md — free</span>
+        </a></li>
+        <li><a href="/docs/" aria-current="page">
+          <span class="link-title">Read the docs</span>
+          <span class="link-desc">for agents &amp; pipelines</span>
+        </a></li>
+        <li><a href="/pricing/">
+          <span class="link-title">View pricing</span>
+          <span class="link-desc">shared wallet &amp; rates</span>
+        </a></li>
+      </ul>
+    </nav>
+  </section>
+
+  <section class="section section-overview" aria-labelledby="docs-statement">
+    <div class="section-inner">
+      <h2 id="docs-statement" class="section-statement">A small HTTP surface for document work</h2>
+      <div class="section-copy page-intro">
+        <p>
+          The FlatWrite HTTP surface, written for agents. One host —
+          <span class="mono">flatwrite.creds.im</span> — one wallet. OpenAPI at
+          <a href="https://flatwrite.creds.im/openapi.yaml" target="_blank" rel="noopener">flatwrite.creds.im/openapi.yaml</a>.
+        </p>
+      </div>
+    </div>
   </section>
 
   <section class="section" aria-label="Authentication">
@@ -153,7 +194,7 @@ curl -X POST https://flatwrite.creds.im/v1/extract \
   -F 'file=@document.pdf'</pre>
         </div>
 
-        <div class="doc-block">
+        <div class="doc-block" id="mcp">
           <h3>MCP — agent tools</h3>
           <table class="doc-table">
         <thead>
@@ -259,7 +300,7 @@ curl -X POST https://flatwrite.creds.im/v1/extract \
           account gets <strong>$1.00 of free credit every month</strong>.
           Metered calls reserve before work and settle after — a failed call
           releases its hold and costs nothing. See
-          <a href="/dashboard/">the pricing page</a> for the rate card and
+          <a href="/pricing/">the pricing page</a> for the rate card and
           <a href="https://billing.creds.im" target="_blank" rel="noopener">billing.creds.im</a>
           to create an account, top up, and manage keys.
         </p>
@@ -271,12 +312,6 @@ curl -X POST https://flatwrite.creds.im/v1/extract \
 <footer>
   <div class="foot-inner">
     <span class="foot-copy">© 2026 Mahesh Shantaram / <a href="https://thecontrarian.in/" target="_blank" rel="noopener">thecontrarian.in</a></span>
-    <nav aria-label="Footer">
-      <a href="/">home</a>
-      <a href="/dashboard/">pricing</a>
-      <a href="https://flatwrite.md/" target="_blank" rel="noopener">app</a>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">dark</button>
-    </nav>
   </div>
 </footer>
 <script src="../theme.js"></script>
