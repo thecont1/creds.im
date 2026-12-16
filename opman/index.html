@@ -193,6 +193,30 @@
   }
   footer a { color: var(--ink-soft); text-decoration: none; }
   footer a:hover { color: var(--ink); }
+
+  /* admin — danger zone */
+  .danger-panel { border-color: var(--bad); }
+  .danger-panel h3 { color: var(--bad-ink); }
+  .danger-copy { color: var(--ink-soft); font-size: 0.82rem; max-width: 56ch; margin-bottom: 12px; }
+  .danger-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .danger-row input {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.82rem;
+    background: var(--canvas); color: var(--ink);
+    border: 1px solid var(--rule-strong); border-radius: 6px;
+    padding: 7px 10px; width: 16ch; outline: none;
+  }
+  .danger-row input:focus { border-color: var(--focus-ring); }
+  .danger-row button {
+    font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 0.78rem;
+    letter-spacing: 0.02em; text-transform: uppercase;
+    background: var(--bad); color: var(--canvas);
+    border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer;
+    opacity: 1; transition: opacity 0.15s ease;
+  }
+  .danger-row button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .danger-result { margin-top: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; white-space: pre-wrap; }
+  .danger-result.ok { color: var(--live-ink); }
+  .danger-result.bad { color: var(--bad-ink); }
 </style>
 </head>
 <body>
@@ -349,6 +373,30 @@
       <div class="panel"><h3>top keys by verifies</h3><div class="scroll-x"><table id="top-keys"><thead><tr>
         <th>key</th><th>tier</th><th class="num">verifies</th><th class="num">bytes</th>
       </tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </section>
+  <!-- ============ ADMIN ============ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">07</span>
+      <h2>admin</h2>
+      <span class="section-note">owner-only destructive operations</span>
+    </div>
+    <div class="grid-2 even">
+      <div class="panel danger-panel">
+        <h3>reset billing wallets</h3>
+        <p class="danger-copy">
+          Zeroes the creds-billing wallet ledger for every account: all spends, grants,
+          reservations and usage history are erased and each wallet returns to a full
+          monthly free allowance. Account identities and API keys survive. This cannot
+          be undone. Type <span class="mono">reset</span> to arm the button.
+        </p>
+        <div class="danger-row">
+          <input id="reset-confirm" type="text" autocomplete="off" spellcheck="false" placeholder="type reset" />
+          <button id="reset-btn" type="button" disabled>reset all wallets</button>
+        </div>
+        <div id="reset-result" class="danger-result"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -714,6 +762,45 @@ async function load() {
 
   const now = new Date();
   $('updated').textContent = `updated ${now.toISOString().slice(11, 19)} UTC`;
+}
+
+// ---------------- admin: wallet reset ----------------
+
+const resetInput = $('reset-confirm');
+const resetBtn = $('reset-btn');
+const resetResult = $('reset-result');
+if (resetInput && resetBtn) {
+  resetInput.addEventListener('input', () => {
+    resetBtn.disabled = resetInput.value.trim().toLowerCase() !== 'reset';
+  });
+  resetBtn.addEventListener('click', async () => {
+    resetBtn.disabled = true;
+    resetResult.className = 'danger-result';
+    resetResult.textContent = 'resetting…';
+    try {
+      const res = await fetch('/opman/api/admin/wallet-reset', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ all: true }),
+      });
+      const payload = await res.json();
+      const lines = (payload.results || []).map(r =>
+        `${r.ok ? '✓' : '✗'} ${r.accountId} — HTTP ${r.status}`);
+      if (res.ok && payload.ok) {
+        resetResult.className = 'danger-result ok';
+        resetResult.textContent = `wallets reset:\n${lines.join('\n')}`;
+        resetInput.value = '';
+      } else {
+        resetResult.className = 'danger-result bad';
+        resetResult.textContent = `reset failed (HTTP ${res.status}):\n${lines.join('\n') || payload.error || payload.detail || 'unknown error'}`;
+      }
+    } catch (e) {
+      resetResult.className = 'danger-result bad';
+      resetResult.textContent = `request failed: ${e.message}`;
+    } finally {
+      resetBtn.disabled = resetInput.value.trim().toLowerCase() !== 'reset';
+    }
+  });
 }
 
 load();
